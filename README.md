@@ -1,16 +1,25 @@
-# ProbTrainer
+# grindr
 
 A LeetCode-style practice site for probability interview problems and MIT course quizzes.
-A course selector in the top bar switches between 6.3700 (probability) and 6.191
-(computation structures).
+A course selector in the top bar switches between 6.3700 (probability), 6.191
+(computation structures), and 6.3000 (signal processing).
 
 ## Features
 
-- 456 problems: Easy, Medium, and Hard, over 40 topics (dice, cards, Bayes, Markov chains,
+- 456 probability problems: Easy, Medium, and Hard, over 40 topics (dice, cards, Bayes, Markov chains,
   martingales, geometric probability, order statistics, inference, and more).
 - A 6.3700 (MIT Introduction to Probability, Fall 2026) course view. Problems are grouped by lecture
-  (Lectures 1-12 follow the Fall 2026 slides), with textbook sections (Bertsekas & Tsitsiklis)
-  and per-lecture progress. 41 interview-style problems outside the syllabus are listed as extras.
+  (lecture numbers and titles follow the Fall 2026 calendar, L1-L23), with textbook sections
+  (Bertsekas & Tsitsiklis) and per-lecture progress. 41 interview-style problems outside the
+  syllabus are listed as extras. Problems in parts 1-4 store OCW 6.041SC lecture numbers, and
+  `toFall()` in `js/course.js` maps them to the Fall 2026 order (the limit theorems come before the
+  Bernoulli/Poisson processes this term).
+- 6.3700 course materials (`js/problems-6370-real.js`, 61 problems): the Fall 2026 Quiz 2 with the
+  official solutions, the Quiz 2 review, Problem Set 7, Recitations 14-18, Problem Sets 8-9, and
+  the Fall 2023 and Fall 2024 finals (the Quiz 2 and both finals are also timed exams). PS8, PS9,
+  the finals, and the recitations whose solutions only cite the textbook had no posted answers;
+  those answers were worked out here and checked by simulation, and the source label says so.
+  Answers with symbols are checked at stated parameter values.
 - A 6.191 (MIT Computation Structures, Fall 2026) course view with 259 problems for Quiz 2
   (L7-L15: Minispec sequential circuits, pipelining, design tradeoffs, RISC-V assembly, the
   RISC-V processor, memory hierarchy, caches, pipelined processors, hazards), plus L6 timing review.
@@ -20,6 +29,17 @@ A course selector in the top bar switches between 6.3700 (probability) and 6.191
   style, so they follow the light and dark themes. Click a figure to see it at full size. Each
   numeric part has its own answer box. The other 180 are written practice problems modeled on
   them. The list has a source filter (past quiz, worksheet, written practice).
+- 6.191 Quiz 3 (L16-L22: operating systems, virtual memory, exceptions and I/O, synchronization,
+  cache coherence, parallel processing): the practice Quiz 3 exams from Spring 2025, Fall 2025,
+  and Spring 2026 (16 problems, also as timed 2-hour exams) and the Fall 2026 L16-L22 worksheets
+  (41 problems), in `js/problems-6191-q3.js`, with text and redrawn figures (MSI and MESI
+  diagrams, page tables, mode timelines, pipeline diagrams) in `js/real-6191-q3.js` and
+  `js/real-6191-ws3.js`. Text parts (Yes/No, letters, cache states, bus transactions) have answer
+  boxes; a part with `ordered: true` keeps its token order. Six Quiz 3 drills
+  (`js/drills-6191-q3.js`): address translation with an LRU page table and a TLB, page-table
+  sizes, MSI/MESI traces, races and semaphore orders, segmentation and exceptions, and loop cache
+  misses. `scripts/check-drills-6191-q3.js` recomputes them with separate code and checks the
+  coherence model against the official Quiz 3 tables.
 - 6.191 generated drills (the Drills tab). Each drill makes a new problem from a random seed, and
   the link keeps the seed. There are 13 types: pipeline diagrams for a loop (a past-quiz loop or a
   randomly generated one; fill in the grid and the bypass row, under random bypass paths, branch
@@ -64,6 +84,14 @@ A course selector in the top bar switches between 6.3700 (probability) and 6.191
   `scripts/check-drills-6300.js` checks the drills by numerical integration, direct sums, DFT
   products, ODE simulation, time-domain simulation of modulators, numerical Fourier transforms,
   and numeric tests of all six properties of every system in the table. A Quiz 2 formula sheet is in `formula-sheet-6.3000.html`.
+- 6.3000 final exam material (the final is on Mon Dec 14 and covers L1-L19): the Fall 2026 Quiz 2,
+  the Spring 2022, Fall 2022, Fall 2023, and Spring 2025 finals (`js/problems-6300-final.js`), the
+  final review questions, and Homework 10-11 (`js/problems-6300-hw.js`). Figures are converted from
+  the official PDFs into SVG (vector paths and text; pixel grids as pixel-exact PNGs) in
+  `js/figs-6300-final.js`, `js/figs-6300-review.js`, and `js/figs-6300-hw.js`; photos and
+  spectrograms are re-encoded images. HW11 had no posted solutions: its 11x11 phase-matching
+  answers come from computing each DFT and matching every cell of every panel, and the other
+  answers from computation or reasoning given in the solution. The list has a Homework source.
 - A short Quiz 2 formula sheet for 6.3700 (`formula-sheet-6.3700.html`, A4), linked from the
   6.3700 course page.
 - Timed practice exams (6.3700: Quiz 1, Quiz 2, Final; 6.191: Quiz 2) drawn at random across the

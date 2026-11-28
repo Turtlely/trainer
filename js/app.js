@@ -149,7 +149,7 @@
   // index; a submission without a part (a single answer, or "mark solved") solves the problem.
   const solvedBy = (p, subs) => subs.some((s) => s.result === "correct" && s.part === undefined)
     || !!(p && p.parts && p.parts.length && p.parts.every((_, i) => subs.some((s) => s.part === i && s.result === "correct")));
-  const SOURCES = { quiz: "Past quiz", worksheet: "Worksheet", practice: "Written practice" };
+  const SOURCES = { quiz: "Past quiz", worksheet: "Worksheet", homework: "Homework", practice: "Written practice" };
   const srcOf = (p) => p.real || "practice";
   const HAS_REAL = PROBLEMS.some((p) => p.real);
   const srcPill = (p) => (p.real ? `<span class="pill src-pill src-${p.real}">${SOURCES[p.real]}</span>` : "");
@@ -440,7 +440,7 @@
       const blob = new Blob([JSON.stringify(store, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = `probtrainer-progress-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `grindr-progress-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(a.href);
     } else if (act === "import") {
@@ -478,7 +478,8 @@
   const partDone = (r, i) => r.submissions.some((s) => s.part === i && s.result === "correct");
   // Text parts of official problems (plot letters, Yes/No, "f0*f2"): case, spaces, and
   // separators are ignored, and the order of the tokens does not matter.
-  const partToks = (s) => (String(s).toLowerCase().match(/[a-z]*\d+|[a-z]+/g) || []).sort().join(",");
+  // A part with ordered: true keeps the token order (for example cache states "M I I S").
+  const partToks = (s, ordered) => { const t = String(s).toLowerCase().replace(/can'?t tell/g, "canttell").match(/[a-z]*\d+|[a-z]+/g) || []; return (ordered ? t : t.sort()).join(","); };
 
   function realAnswerBox(p) {
     const r = rec(p.id);
@@ -517,10 +518,11 @@
         const s = inp.value.trim();
         if (!s) return;
         let v, result;
-        if (q.accept) { v = s; result = q.accept.some((a) => partToks(a) === partToks(s)) ? "correct" : "wrong"; }
+        if (q.accept) { v = s; result = q.accept.some((a) => partToks(a, q.ordered) === partToks(s, q.ordered)) ? "correct" : "wrong"; }
         else {
           try { v = Expr.evaluate(s); } catch (err) { bad = `${q.q}: ${err.message}`; return; }
-          result = Expr.compare(v, Expr.evaluate(q.answer), q.tol);
+          const rs = (q.anyOf || [q.answer]).map((a) => Expr.compare(v, Expr.evaluate(a), q.tol));
+          result = rs.includes("correct") ? "correct" : rs.includes("close") ? "close" : rs[0];
         }
         r.submissions.unshift({ t: Date.now(), input: `${q.q.replace(/\$/g, "")} = ${s}`, value: v, result, part: i });
         graded++;
@@ -1397,33 +1399,33 @@
     document.querySelectorAll("[data-nav]").forEach((a) => a.classList.remove("active"));
     if (parts[0] === "problem" && parts[1]) {
       renderProblem(+parts[1], parts[2]);
-      document.title = `${parts[1]}. ${(BY_ID.get(+parts[1]) || {}).title || ""} - ProbTrainer`;
+      document.title = `${parts[1]}. ${(BY_ID.get(+parts[1]) || {}).title || ""} - grindr`;
     } else if (parts[0] === "course") {
       $('[data-nav="course"]').classList.add("active");
       renderCourse(parts[1] === "extra" ? "extra" : +parts[1] || null);
-      document.title = `${COURSE.code} - ProbTrainer`;
+      document.title = `${COURSE.code} - grindr`;
       if (parts[1]) return;
     } else if (parts[0] === "exam" && parts[1]) {
       $('[data-nav="course"]').classList.add("active");
       renderExam(parts[1]);
-      document.title = `${(COURSE.exams[parts[1]] || {}).name || "Exam"} - ProbTrainer`;
+      document.title = `${(COURSE.exams[parts[1]] || {}).name || "Exam"} - grindr`;
     } else if (parts[0] === "drills" && hasDrills()) {
       $('[data-nav="drills"]').classList.add("active");
       renderDrills();
-      document.title = "Drills - ProbTrainer";
+      document.title = "Drills - grindr";
     } else if (parts[0] === "drill" && parts[1] && hasDrills()) {
       $('[data-nav="drills"]').classList.add("active");
       if (!(+parts[2] > 0)) { location.hash = `#/drill/${parts[1]}/${newSeed()}`; return; }
       renderDrill(parts[1], +parts[2]);
-      document.title = `${(DR.DRILLS[parts[1]] || {}).name || "Drill"} - ProbTrainer`;
+      document.title = `${(DR.DRILLS[parts[1]] || {}).name || "Drill"} - grindr`;
     } else if (parts[0] === "stats") {
       $('[data-nav="stats"]').classList.add("active");
       renderStats();
-      document.title = "Progress - ProbTrainer";
+      document.title = "Progress - grindr";
     } else {
       $('[data-nav="list"]').classList.add("active");
       renderList();
-      document.title = "ProbTrainer";
+      document.title = "grindr";
     }
     window.scrollTo(0, 0);
   }

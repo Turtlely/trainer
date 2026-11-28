@@ -23,9 +23,10 @@
     name: "Introduction to Probability",
     term: "Fall 2026",
     source: "https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/",
-    blurb: `Problems sorted by lecture. Lectures 1-12 follow the Fall 2026 slides.
-      Later lectures follow the order of the <a class="link" href="https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/" target="_blank" rel="noopener">MIT OpenCourseWare version</a>
-      and may not match this term. Readings refer to Bertsekas &amp; Tsitsiklis, <i>Introduction to Probability</i>, 2nd ed.`,
+    blurb: `Problems sorted by lecture. Lecture numbers and titles follow the Fall 2026 calendar
+      (L20-L23 are scheduled for Nov 30-Dec 9). Quiz 2 (Nov 4) covered L1-13 and PS1-7.
+      The past finals (Fall 2023, Fall 2024) and the Fall 2026 Quiz 2 are timed exams below.
+      Readings refer to Bertsekas &amp; Tsitsiklis, <i>Introduction to Probability</i>, 2nd ed.`,
     reading: { prefix: "B&T", title: "Bertsekas & Tsitsiklis, 2nd ed." },
     answerPlaceholder: "e.g. 3/8, 1-(5/6)^4, sqrt(2)/2, 1/e",
     extras: {
@@ -43,28 +44,25 @@
         { n: 6, title: "Conditional PMFs; Geometric; Total Expectation; Joint PMFs", reading: "§2.4-2.6" },
         { n: 7, title: "Multiple Discrete Random Variables; Independence", reading: "Ch. 2" },
       ], exam: { id: "quiz1", name: "Quiz 1" } },
-      { name: "Quiz 2: Lectures 8-12", lectures: [
+      { name: "Quiz 2: Lectures 8-13", lectures: [
         { n: 8, title: "Continuous Random Variables: PDFs, CDFs, Normal, Exponential", reading: "§3.1-3.3" },
         { n: 9, title: "Joint PDFs; Conditioning on an Event or a Random Variable", reading: "§3.4-3.5" },
         { n: 10, title: "Continuous Total Probability and Expectation; Bayes' Rule", reading: "§3.5-3.6" },
         { n: 11, title: "Derived Distributions", reading: "§4.1" },
         { n: 12, title: "Sums of Independent RVs (Convolution); Covariance and Correlation", reading: "§4.1-4.2" },
-      ], exam: { id: "quiz2", name: "Quiz 2" } },
-      { name: "After Quiz 2 (OCW order; may differ this term)", lectures: [
         { n: 13, title: "Iterated Expectations; Sum of a Random Number of RVs", reading: "§4.3, 4.5" },
-        { n: 14, title: "Bernoulli Process", reading: "Ch. 6" },
-        { n: 15, title: "Poisson Process I", reading: "Ch. 6" },
-        { n: 16, title: "Poisson Process II", reading: "Ch. 6" },
-        { n: 17, title: "Markov Chains I", reading: "Ch. 7" },
-        { n: 18, title: "Markov Chains II", reading: "Ch. 7" },
-        { n: 19, title: "Markov Chains III", reading: "Ch. 7" },
-        { n: 20, title: "Weak Law of Large Numbers", reading: "Ch. 5" },
-        { n: 21, title: "Central Limit Theorem", reading: "Ch. 5" },
-        { n: 22, title: "Bayesian Statistical Inference I", reading: "Ch. 8" },
-        { n: 23, title: "Bayesian Statistical Inference II", reading: "Ch. 8" },
-        { n: 24, title: "Classical Statistical Inference I", reading: "Ch. 9" },
-        { n: 25, title: "Classical Inference II", reading: "Ch. 9" },
-        { n: 26, title: "Classical Inference III", reading: "Ch. 9" },
+      ], exam: { id: "quiz2", name: "Quiz 2" } },
+      { name: "Final exam: Lectures 14-23 (and everything before)", lectures: [
+        { n: 14, title: "Markov and Chebyshev Inequalities; Weak Law of Large Numbers", reading: "§5.1-5.3" },
+        { n: 15, title: "Central Limit Theorem", reading: "§5.4" },
+        { n: 16, title: "Bernoulli Process; Poisson Process I", reading: "§6.1-6.2" },
+        { n: 17, title: "Poisson Process II (merging, splitting, random incidence)", reading: "§6.2" },
+        { n: 18, title: "Markov Chains I (n-step transitions, classification of states)", reading: "§7.1-7.2" },
+        { n: 19, title: "Markov Chains II (periodicity, steady state, balance equations)", reading: "§7.2-7.3" },
+        { n: 20, title: "Markov Chains III (absorption probabilities, expected time to absorption)", reading: "§7.4" },
+        { n: 21, title: "Bayesian Inference; Least Squares Estimation", reading: "§8.1-8.3" },
+        { n: 22, title: "Classical Inference: Sample Mean, Confidence Intervals, Maximum Likelihood", reading: "§9.1" },
+        { n: 23, title: "Linear Regression", reading: "§9.2" },
       ], exam: { id: "final", name: "Final Exam" } },
     ],
   };
@@ -72,8 +70,11 @@
   // Practice exam scopes. Quizzes are two hours and the final is three hours.
   COURSE.exams = {
     quiz1: { name: "Quiz 1", from: 1, to: 7, count: 8, minutes: 120 },
-    quiz2: { name: "Quiz 2", from: 8, to: 12, count: 10, minutes: 120 },
-    final: { name: "Final Exam", from: 1, to: 26, count: 14, minutes: 180 },
+    quiz2: { name: "Quiz 2", from: 8, to: 13, count: 10, minutes: 120 },
+    final: { name: "Final Exam", from: 1, to: 23, count: 14, minutes: 180 },
+    q2fa26: { name: "Fall 2026 Quiz 2 (real)", ids: [4001, 4002, 4003, 4004, 4005], minutes: 120 },
+    fin23: { name: "Fall 2023 Final (real)", ids: [4301, 4302, 4303, 4304], minutes: 180 },
+    fin24: { name: "Fall 2024 Final (real)", ids: [4311, 4312, 4313, 4314], minutes: 180 },
   };
 
   // Lecture assignments for problems in parts 1-3, in the OCW numbering (6.041SC).
@@ -109,11 +110,14 @@
     // conditional normal tail -> Lecture 8
     189: 8,
   };
+  // OCW 12 is iterated expectations (Fall 2026 L13). After that the order changes: Fall 2026 teaches the
+  // limit theorems (OCW 19-20) first, then Bernoulli/Poisson, Markov chains, and inference.
+  const LATE = { 12: 13, 13: 16, 14: 16, 15: 17, 16: 18, 17: 19, 18: 20, 19: 14, 20: 15, 21: 21, 22: 21, 23: 22, 24: 22, 25: 22 };
   const toFall = (ocw, id) => {
     if (OVERRIDE[id]) return OVERRIDE[id];
     if (ocw <= 10) return ocw;
     if (ocw === 11) return 12;
-    return ocw + 1; // OCW 12 (iterated expectations) and later move down one slot
+    return LATE[ocw] || ocw;
   };
 
   // Parts 5-6 already use Fall 2026 numbers. Parts 1-4 use OCW numbers.

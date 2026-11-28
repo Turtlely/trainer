@@ -10,17 +10,21 @@
   const P = [];
   const D = root.Drills6300, F = root.Fig, PI = Math.PI;
   const PDF = "https://sigproc.mit.edu/_static/fall26/practice_quizzes/";
-  const TERM = { "2022S": "Spring 2022", "2022F": "Fall 2022", "2023F": "Fall 2023", "2025S": "Spring 2025" };
-  const links = (term) => `Official PDFs: [quiz](${PDF}Q2-${term}.pdf) · [solutions](${PDF}Q2-${term}-solutions.pdf).`;
+  const TERM = { "2022S": "Spring 2022", "2022F": "Fall 2022", "2023F": "Fall 2023", "2025S": "Spring 2025", "2026F": "Fall 2026" };
+  const EXAM = { Q2: "Quiz 2", Q3: "Final" };
+  const links = (term, ex = "Q2") => (term === "2026F"
+    ? `Official PDFs: [quiz](https://sigproc.mit.edu/_static/fall26/quiz2.pdf) · [solutions](https://sigproc.mit.edu/_static/fall26/quiz2-answers.pdf).`
+    : `Official PDFs: [${ex === "Q3" ? "final" : "quiz"}](${PDF}${ex}-${term}.pdf) · [solutions](${PDF}${ex}-${term}-solutions.pdf).`);
   const part = (q, answer) => ({ q, answer });
   // A text part: answer is shown in the key; accept lists other spellings.
   const tpart = (q, answer, hint = "letter", more = []) => ({ q, answer, accept: [answer, ...more], hint });
   const yn = (q, v) => tpart(q, v ? "Yes" : "No", "Yes or No");
-  const quiz = (id, term, n, lec, title, topics, statement, solution, parts = []) => P.push({
-    id, course: "6.3000", lec, title: `${title} (${TERM[term]} Q2 P${n})`, diff: "Hard", topics, parts,
-    real: "quiz", source: `${TERM[term]} Quiz 2, Problem ${n}`, text: true,
-    statement: statement + `\n\n${links(term)}`, hints: [], solution,
+  const exam = (ex) => (id, term, n, lec, title, topics, statement, solution, parts = []) => P.push({
+    id, course: "6.3000", lec, title: `${title} (${TERM[term]} ${ex === "Q3" ? "Final" : "Q2"} P${n})`, diff: "Hard", topics, parts,
+    real: "quiz", source: `${TERM[term]} ${EXAM[ex]}, Problem ${n}`, text: true,
+    statement: statement + `\n\n${links(term, ex)}`, hints: [], solution,
   });
+  const quiz = exam("Q2"), final = exam("Q3");
   const fig = (name, markup) => { F.def(name, markup); return `@fig ${name}`; };
   // Panel data for scripts/check-real-6300.js.
   const DBG = (root.Real6300Data = root.Real6300Data || {});
@@ -654,6 +658,140 @@ Which plot (A–N) shows the real part of the 12-point DFT of each signal? Each 
 - $f_4=\delta[n]+\delta[n-6]$: $\frac1{12}(1+(-1)^k)$, the even $k$ (N). $f_5=\delta[n]-\delta[n-6]$: the odd $k$ (H).
 - $f_6=\frac12\delta[n-1]+\frac12\delta[n-11]$ is even: $\frac1{12}\cos(2\pi k/12)$ (A). $f_7=\frac12\delta[n-5]+\frac12\delta[n-7]$: $\frac1{12}\cos(2\pi\cdot5k/12)$ (C).`,
       key.map((L, i) => tpart(`$f_${i}[n]$`, L)));
+  }
+
+  // ================================================================ Fall 2026 Quiz 2
+  {
+    const lp = (n) => (n === 0 ? 0.5 : Math.sin((PI * n) / 2) / (PI * n));
+    F.def("sp-q26f-p1-f", D._panels([stem("f[n]", ints(-7, 7), ints(-7, 7).map(lp), { yrange: [-0.2, 0.6], yticks: [[0.5, "f[0]"], [1 / PI, "1/π"]], xticks: tk([-7, 0, 7]), xlab: "n" })], 1, 380, 120));
+    const ws2 = range(-2 * PI, 2 * PI, 800);
+    F.def("sp-q26f-p1-F", D._panels([{ label: "|F(Ω)|", kind: "line", xs: ws2, ys: ws2.map((w) => +(Math.abs(mod(w + PI, 2 * PI) - PI) < PI / 2)), yrange: [-0.1, 1.25], yticks: [[1, "1"]], xticks: [piT(-2, "−2π"), piT(-1.5, "−3π/2"), piT(-1, "−π"), piT(-0.5, "−π/2"), [0, "0"], piT(0.5, "π/2"), piT(1, "π"), piT(1.5, "3π/2"), piT(2, "2π")], xlab: "Ω" }], 1, 420, 110));
+    F.def("sp-q26f-p1-q", D._panels([stem("q[n]", ints(-14, 14), ints(-14, 14).map((n) => lp(Math.round(n / 3))), { yrange: [-0.2, 0.6], yticks: [[0.5, "1/2"], [1 / PI, "1/π"]], xticks: tk([-12, -6, 0, 6, 12]), xlab: "n" })], 1, 440, 120));
+    const n20 = ints(-2, 20);
+    F.def("sp-q26f-p2-h", D._panels([stem("h₁[n]", n20, n20.map((n) => +(n >= 0 && n <= 2)), { yrange: [0, 1.2], yticks: [[1, "1"]], xticks: tk([0, 5, 10, 15, 20]), xlab: "n" }),
+      stem("h₂[n] = (4/5)ⁿ u[n]", n20, n20.map((n) => (n >= 0 ? 0.8 ** n : 0)), { yrange: [0, 1.2], yticks: [[1, "1"]], xticks: tk([0, 5, 10, 15, 20]), xlab: "n" })], 2, 300, 100));
+    const blocks = (items) => { // x → S1 → S2 → y with a dashed S12 box
+      const out = [F.t(24, 42, "x[n]", { i: true }), F.w([[44, 42], [74, 42]]), F.box(74, 27, 52, 30, "S₁"), F.w([[126, 42], [160, 42]]), F.box(160, 27, 52, 30, "S₂"), F.w([[212, 42], [242, 42]]), F.t(262, 42, "y[n]", { i: true }),
+        F.box(62, 14, 162, 56, "", { fill: false, dash: true, c: "mut" }), F.t(143, 8, "S₁₂", { s: 12 })];
+      return F.svg(290, 80, out);
+    };
+    F.def("sp-q26f-p2-s12", blocks());
+    const n10 = ints(-10, 10);
+    F.def("sp-q26f-p2-y", D._panels([stem("y[n]", n10, n10.map((n) => +(n >= 0)), { yrange: [0, 1.2], yticks: [[1, "1"]], xticks: tk([-10, -5, 0, 5, 10]), xlab: "n" })], 1, 380, 100));
+    const W1 = (w) => { const s1 = Math.sin(w / 2); return Math.abs(s1) < 1e-9 ? 5 : Math.abs(Math.sin((5 * w) / 2) / s1); };
+    const wpi = range(-PI, PI, 600), w2pi = range(-2 * PI, 2 * PI, 1000);
+    F.def("sp-q26f-p3-W1", D._panels([{ label: "|W₁(Ω)|", kind: "line", xs: wpi, ys: wpi.map(W1), yrange: [0, 5.4], yticks: [[5, "W₀"]], xticks: [piT(-1, "−π"), piT(-0.8, "−Ω₂"), piT(-0.4, "−Ω₁"), [0, "0"], piT(0.4, "Ω₁"), piT(0.8, "Ω₂"), piT(1, "π")], xlab: "Ω" }], 1, 420, 120));
+    F.def("sp-q26f-p3-W2", D._panels([{ label: "|W₂(Ω)| = |W₁(Ω−π)|", kind: "line", xs: w2pi, ys: w2pi.map((w) => W1(w - PI)), yrange: [0, 5.4], yticks: [[5, "W₀"]], xticks: [piT(-2, "−2π"), piT(-1, "−π"), [0, "0"], piT(1, "π"), piT(2, "2π")], xlab: "Ω" }], 1, 440, 120));
+    const g8 = [2, 2, 3, 4, 5, 4, 3, 2].map((v) => v / 8);
+    F.def("sp-q26f-p3-g", D._panels([stem("g₈[n]", ints(0, 7), g8, { yrange: [0, 0.7], yticks: [[5 / 8, "5/8"]], xticks: tk([0, 1, 2, 3, 4, 5, 6, 7]), xlab: "n" })], 1, 340, 110));
+
+    quiz(3541, "2026F", 1, 10, "Mystery filter: an ideal lowpass unit-sample response", ["Frequency Response", "DTFT", "Ideal Filters"],
+      t`$f[n]$ is the unit-sample response of an ideal lowpass filter. The figure shows $f[n]$ for $-7\le n\le7$.
+
+@fig sp-q26f-p1-f
+
+**Part a.** Find the cutoff frequency $\Omega_c$, and sketch $|F(\Omega)|$ for $-2\pi\le\Omega\le2\pi$. Find a closed form for $f[n]$ and the value of $f[0]$.
+
+**Part b.** $p[n]$ has DTFT $P(\Omega)=F(\Omega)-1$. Express $p[n]$ in terms of $f[n]$.
+
+**Part c.** $q[n]$ has DTFT $Q(\Omega)=F(3\Omega)\times\big(1+2\cos\Omega\big)$. Find a closed form for $q[n]$ and sketch it for at least $-14<n<14$.`,
+      t`**Part a.** An ideal lowpass filter of gain $A$ and cutoff $\Omega_c$ has $f[n]=\frac1{2\pi}\int_{-\Omega_c}^{\Omega_c}Ae^{j\Omega n}d\Omega=\frac{A}{\pi n}\sin(\Omega_cn)$. The plot is 0 at even $n>0$, so $\Omega_cn$ is a multiple of $\pi$ there: **$\Omega_c=\pi/2$**. $f[1]=1/\pi$ gives $A=1$. So $f[n]=\dfrac{\sin(\pi n/2)}{\pi n}$ and **$f[0]=\frac12$**.
+
+@fig sp-q26f-p1-F
+
+**Part b.** The DTFT of $\delta[n]$ is 1, so **$p[n]=f[n]-\delta[n]$**.
+
+**Part c.** $F(3\Omega)$ is $f[n]$ stretched by 3 (two zeros inserted between samples). $1+2\cos\Omega=e^{-j\Omega}+1+e^{j\Omega}$ adds the stretched signal and copies delayed and advanced by 1, so each sample is repeated three times: $q[n]=f\big[\operatorname{round}(n/3)\big]$.
+
+@fig sp-q26f-p1-q`,
+      [part("$\\Omega_c$", "pi/2"), part("$f[0]$", "1/2"), part("$f[1]$", "1/pi"), part("$q[0]$", "1/2"), part("$q[2]$", "1/pi"), part("$q[4]$", "1/pi"), part("$q[5]$", "0")]);
+
+    quiz(3542, "2026F", 2, 10, "Discrete-time signals and systems: a cascade", ["Difference Equations", "Frequency Response", "Cascade"],
+      t`$S_1$ is an LTI system with unit-sample response $h_1[n]=\delta[n]+\delta[n-1]+\delta[n-2]$, and $S_2$ is an LTI system with $h_2[n]=\left(\frac45\right)^nu[n]$.
+
+@fig sp-q26f-p2-h
+
+**Part a.** $S_1$ obeys $y[n]+a_1y[n-1]+a_2y[n-2]=b_0x[n]+b_1x[n-1]+b_2x[n-2]$. Find $a_1$, $a_2$, $b_0$, $b_1$, $b_2$.
+
+**Part b.** Find and sketch the output of $S_1$ for $-10\le n\le10$ when the input is $x[n]=\delta[n\bmod3]$ for $n\ge0$ and 0 otherwise (1 at $n=0,3,6,\dots$).
+
+**Part c.** Find the frequency response $H_2(\Omega)$.
+
+**Part d.** $S_{12}$ is $S_1$ followed by $S_2$. Find $H_{12}(\Omega)$ and $h_{12}[0]$ to $h_{12}[3]$.
+
+@fig sp-q26f-p2-s12
+
+**Part e.** The input to $S_{12}$ is $x[n]=(-1)^n$ for all $n$, and the output is $y[n]=\lambda(-1)^n$. Find $\lambda$.`,
+      t`**Part a.** $y=x*h_1=x[n]+x[n-1]+x[n-2]$: $a_1=a_2=0$, $b_0=b_1=b_2=1$.
+
+**Part b.** Each 1 of the input makes three 1s, and they tile the line: $y[n]=1$ for all $n\ge0$ and 0 for $n<0$.
+
+@fig sp-q26f-p2-y
+
+**Part c.** $H_2(\Omega)=\sum_{n\ge0}\left(\frac45e^{-j\Omega}\right)^n=\dfrac{1}{1-\frac45e^{-j\Omega}}$.
+
+**Part d.** $H_{12}=H_1H_2=\dfrac{1+e^{-j\Omega}+e^{-j2\Omega}}{1-\frac45e^{-j\Omega}}$, and $h_{12}=h_1*h_2$: $h_{12}[n]=h_2[n]+h_2[n-1]+h_2[n-2]$: $1,\ \frac95,\ \frac{61}{25},\ \frac{244}{125}$.
+
+**Part e.** $(-1)^n=e^{j\pi n}$ is an eigenfunction: $\lambda=H_{12}(\pi)=\dfrac{1-1+1}{1+\frac45}=\dfrac59$.`,
+      [part("$a_1$", "0"), part("$a_2$", "0"), part("$b_0$", "1"), part("$b_1$", "1"), part("$b_2$", "1"), part("Part b: $y[5]$", "1"), part("Part b: $y[-1]$", "0"),
+        part("$H_2(0)$", "5"), part("$h_{12}[0]$", "1"), part("$h_{12}[1]$", "9/5"), part("$h_{12}[2]$", "61/25"), part("$h_{12}[3]$", "244/125"), part("$\\lambda$", "5/9")]);
+
+    quiz(3543, "2026F", 3, 12, "From DTFT to DFT: a pulse, a modulated pulse, and a DFT square", ["DTFT", "DFT", "Circular Convolution"],
+      t`$w_1[n]=1$ for $0\le n<M$ and 0 otherwise ($M$ a positive integer).
+
+**Part a.** The magnitude of its DTFT for $-\pi\le\Omega\le\pi$ is shown. Find $M$, $W_0$, $\Omega_1$, and $\Omega_2$.
+
+@fig sp-q26f-p3-W1
+
+**Part b.** $w_2[n]=w_1[n]$ for even $n$ and $-w_1[n]$ for odd $n$. Express $W_2(\Omega)$ in terms of $W_1$, and sketch $|W_2(\Omega)|$ for $-2\pi\le\Omega\le2\pi$.
+
+**Part c.** $F_8[k]$ is the DFT of $w_1[n]$ with analysis window $N=8$ ($\frac1N$ convention). Find $F_8[0]$, $F_8[2]$, $F_8[4]$.
+
+**Part d.** $g_8[n]$ has DFT $G_8[k]=F_8[k]\times F_8[k]$ ($N=8$). Find and sketch $g_8[n]$ for $0\le n<8$.`,
+      t`**Part a.** $W_1(\Omega)=\sum_{n=0}^{M-1}e^{-j\Omega n}=\dfrac{1-e^{-j\Omega M}}{1-e^{-j\Omega}}$ is 0 where $\Omega M$ is a nonzero multiple of $2\pi$. Even $M$ would put a zero at $\pi$, which the plot does not have; the only odd $M$ with exactly two zeros in $0<\Omega<\pi$ is **$M=5$**. So $W_0=W_1(0)=$ **5**, $\Omega_1=$ **$2\pi/5$**, $\Omega_2=$ **$4\pi/5$**.
+
+**Part b.** $w_2[n]=w_1[n]e^{j\pi n}$, so $W_2(\Omega)=W_1(\Omega-\pi)$: the same shape centered at $\pm\pi$.
+
+@fig sp-q26f-p3-W2
+
+**Part c.** $F_8[k]=\frac18\sum_{n=0}^{4}e^{-j2\pi nk/8}$: $F_8[0]=\frac58$, $F_8[2]=\frac{1-j-1+j+1}{8}=\frac18$, $F_8[4]=\frac{1-1+1-1+1}{8}=\frac18$.
+
+**Part d.** A product of DFTs is $\frac1N$ times the circular convolution. $w_1*w_1=1,2,3,4,5,4,3,2,1$ (9 samples); the last wraps onto $n=0$: $g_8=\frac18[2,2,3,4,5,4,3,2]$.
+
+@fig sp-q26f-p3-g`,
+      [part("$M$", "5"), part("$W_0$", "5"), part("$\\Omega_1$", "2*pi/5"), part("$\\Omega_2$", "4*pi/5"), part("$F_8[0]$", "5/8"), part("$F_8[2]$", "1/8"), part("$F_8[4]$", "1/8"),
+        ...[2, 2, 3, 4, 5, 4, 3, 2].map((v, n) => part(`$g_8[${n}]$`, `${v}/8`))]);
+
+    const gs26 = [["g_1[n]=f[-n]", "A", "j"], ["g_2[n]=f[n-1]", "A", "h"], ["g_3[n]=f^2[n]", "F", "c"], ["g_4[n]=e^{j\\pi n/3}f[n]", "H", "d"], ["g_5[n]=\\big(f[n]+f[n-15]\\big)/2", "B", "f"], ["g_6[n]=f[n/2]\\text{ for even }n\\text{, else }0", "I", "i"]];
+    quiz(3544, "2026F", 4, 12, "Related DFTs (six derived signals)", ["DFT", "Properties", "Matching"],
+      t`$f[n]$ is periodic with period $N=30$. The plots show one period of $f[n]$ and the magnitude (scaled to a maximum of 1) and angle of its 30-point DFT.
+
+@fig sp-q22f-p4-f
+
+Six signals are derived from $f[n]$:
+
+${gs26.map((g) => `- $${g[0]}$`).join("\n")}
+
+Which panel (A–J) shows the magnitude of each derived signal's DFT, and which panel (a–j) shows its angle? Write X if no panel is correct. The same panel may be used more than once.
+
+**Magnitude panels** (each scaled so that its largest magnitude is 1):
+
+@fig sp-q22f-p4-m
+
+**Angle panels:**
+
+@fig sp-q22f-p4-a`,
+      t`${gs26.map((g) => `- $${g[0]}$: magnitude **${g[1]}**, angle **${g[2]}**`).join("\n")}
+
+$|F[k]|$ peaks at $k=0$, and $\angle F[k]$ is a line of slope $-2$ (bins) through 0 at $k=0$ (the pulse is centered at $n=2$).
+
+- Flipping time flips the DFT about $k=0$: the symmetric magnitude does not change (A) and the angle is negated (j).
+- A delay by 1 keeps the magnitude (A) and makes the slope $-3$ (h).
+- Squaring makes the center sample more dominant, so the magnitude is wider (F); the phase does not change (c).
+- $e^{j\pi n/3}$ shifts the DFT right by $\pi/3$, that is $30/6=5$ bins: magnitude H, angle d.
+- $\frac12(1+e^{-j\pi k})$ is 0 for odd $k$: the even bins stay (B, f).
+- Stretching by 2 compresses the spectrum by 2: magnitude I, angle i.`,
+      gs26.flatMap((g) => [tpart(`$${g[0].split("=")[0]}$: magnitude`, g[1], "letter or X"), tpart(`$${g[0].split("=")[0]}$: angle`, g[2], "letter or X")]));
   }
 
   for (const p of P) for (const q of p.parts) if (!q.accept && Number.isInteger(root.Expr.evaluate(q.answer))) q.tol = 0;

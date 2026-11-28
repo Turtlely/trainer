@@ -256,6 +256,8 @@ textarea.notes:focus { border-color: var(--accent); }
 .self-note { margin: 0; }
 .src-pill.src-quiz { color: var(--hard); }
 .src-pill.src-worksheet { color: var(--accent); }
+.src-pill.src-homework { color: var(--medium); }
+.src-pill.src-homework { color: var(--medium, var(--accent)); }
 .title .src-pill { font-size: 11px; margin-left: 4px; }
 .part-key { border-collapse: collapse; margin-bottom: 14px; font-size: 13px; width: 100%; }
 .part-key td { padding: 4px 8px; border-bottom: 1px solid var(--border); }
