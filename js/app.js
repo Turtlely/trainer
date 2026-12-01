@@ -848,6 +848,7 @@
             <div class="row-btns">
               ${Object.entries(COURSE.exams).map(([id, e]) => `<a class="btn ghost" href="#/exam/${id}">${esc(e.name)}</a>`).join("")}
               ${hasDrills() ? `<a class="btn accent" href="#/drills">Generated drills</a>` : ""}
+              ${(COURSE.guides || []).map((g) => `<a class="btn accent" href="${g.href}">${esc(g.name)}</a>`).join("")}
               ${["6.3700", "6.3000"].includes(COURSE.code) ? `<a class="btn ghost" href="formula-sheet-${COURSE.code}.html" target="_blank" rel="noopener">Quiz 2 formula sheet</a>` : ""}
             </div>
           </div>

@@ -18,6 +18,7 @@
       ω is CT angular frequency (rad/s) and Ω is DT angular frequency (rad/sample).
       Answers can be expressions such as <code>pi/4</code>, <code>sqrt(2)/2</code>, or <code>1/(1-0.5)</code>.`,
     answerPlaceholder: "e.g. 3, -1/2, pi/4, sqrt(2), 2/pi",
+    guides: [{ name: "Final study guide", href: "notes/6300-final.html" }],
     units: [
       { name: "Quiz 1 background: Fourier series and transforms", lectures: [
         { n: 1, title: "Signal Processing (CT Fourier series, trig form)" },

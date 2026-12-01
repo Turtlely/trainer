@@ -15,6 +15,7 @@
       can also be taken as timed 2-hour exams. The other problems are written practice modeled on them.
       Hex (<code>0x1F</code>) and binary (<code>0b101</code>) answers are accepted, and integer answers must match exactly.`,
     answerPlaceholder: "e.g. 42, 0x1F4, 0b1011, 1/8, 49/24",
+    guides: [{ name: "Quiz 3 study guide", href: "notes/6191-quiz3.html" }],
     units: [
       { name: "Quiz 3: Lectures 16-22", lectures: [
         { n: 16, title: "Operating Systems" },

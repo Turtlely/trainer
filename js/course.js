@@ -29,6 +29,7 @@
       Readings refer to Bertsekas &amp; Tsitsiklis, <i>Introduction to Probability</i>, 2nd ed.`,
     reading: { prefix: "B&T", title: "Bertsekas & Tsitsiklis, 2nd ed." },
     answerPlaceholder: "e.g. 3/8, 1-(5/6)^4, sqrt(2)/2, 1/e",
+    guides: [{ name: "Final study guide", href: "notes/6370-final.html" }],
     extras: {
       title: "Beyond 6.3700: interview extras",
       option: "Beyond 6.3700 (interview extras)",

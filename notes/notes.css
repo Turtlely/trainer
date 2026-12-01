@@ -1,0 +1,73 @@
+/* Study guides (notes/*.html). Same palette as the main site: dark by default, light when the site's
+   theme is light (read from localStorage by notes.js). Prints in black on white. */
+:root {
+  --bg: #1a1a1a; --panel: #262626; --panel-2: #2f2f2f; --border: #3a3a3a;
+  --text: #eff1f6; --text-2: #b8b8b8; --accent: #ffa116; --accent-2: #4fb3ff;
+  --ok: #2cbb5d; --bad: #ef4743; --code: #1f1f1f;
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --bg: #f7f8fa; --panel: #ffffff; --panel-2: #f2f3f4; --border: #e1e3e8;
+  --text: #262626; --text-2: #5c5c5c; --accent: #c46a00; --accent-2: #0b6bcb;
+  --ok: #1a8f43; --bad: #c62f2b; --code: #f4f5f7;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 15px/1.6 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+.wrap { max-width: 980px; margin: 0 auto; padding: 18px 16px 80px; }
+header.top { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: 8px; }
+header.top a { color: var(--text-2); text-decoration: none; font-size: 14px; }
+header.top a:hover { color: var(--accent); }
+.logo { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; color: var(--text) !important; }
+.logo b { background: var(--accent); color: #1a1a1a; border-radius: 6px; padding: 0 7px; }
+h1 { font-size: 30px; line-height: 1.2; margin: 18px 0 6px; }
+.sub { color: var(--text-2); margin: 0 0 16px; }
+h2 { font-size: 22px; margin: 38px 0 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+h2 .num { color: var(--accent); margin-right: 6px; }
+h3 { font-size: 17px; margin: 22px 0 6px; color: var(--accent-2); }
+p, li { margin: 6px 0; }
+ul, ol { padding-left: 22px; }
+a { color: var(--accent-2); }
+code, pre { font-family: ui-monospace, Consolas, "Cascadia Mono", monospace; font-size: 13px; }
+code { background: var(--code); border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; }
+pre { background: var(--code); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; overflow-x: auto; line-height: 1.45; }
+pre code { background: none; border: 0; padding: 0; }
+table { border-collapse: collapse; margin: 8px 0 12px; width: 100%; font-size: 14px; display: block; overflow-x: auto; }
+th, td { border: 1px solid var(--border); padding: 5px 8px; text-align: left; vertical-align: top; }
+th { background: var(--panel-2); }
+.box { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; margin: 12px 0; }
+.box > :first-child { margin-top: 0; }
+.key { border-left: 4px solid var(--accent); }
+.trap { border-left: 4px solid var(--bad); }
+.trap::before { content: "Trap"; font-weight: 700; color: var(--bad); display: block; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; }
+.ex { border-left: 4px solid var(--accent-2); }
+.ex::before { content: "Worked example"; font-weight: 700; color: var(--accent-2); display: block; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; }
+.practice { border-left: 4px solid var(--ok); font-size: 14px; }
+.practice::before { content: "Practice on grindr"; font-weight: 700; color: var(--ok); display: block; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; }
+.practice a { white-space: nowrap; }
+nav.toc { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 8px 14px; columns: 2 260px; font-size: 14px; }
+nav.toc a { color: var(--text); text-decoration: none; display: block; padding: 1px 0; break-inside: avoid; }
+nav.toc a:hover { color: var(--accent); }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+figure { margin: 12px 0; text-align: center; }
+figure svg { max-width: 100%; height: auto; color: var(--text); }
+figcaption { color: var(--text-2); font-size: 13px; }
+svg text { fill: currentColor; font: 13px -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+svg .ln { fill: none; stroke: currentColor; stroke-width: 1.5; }
+svg .acc { fill: none; stroke: var(--accent); stroke-width: 1.6; }
+svg .fillc { fill: currentColor; }
+svg .node { fill: var(--panel-2); stroke: currentColor; stroke-width: 1.5; }
+.katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+.small { font-size: 13px; color: var(--text-2); }
+@media (max-width: 600px) { h1 { font-size: 24px; } body { font-size: 14px; } }
+@media print {
+  :root, :root[data-theme="light"] { --bg: #fff; --panel: #fff; --panel-2: #f3f3f3; --border: #bbb; --text: #000; --text-2: #444; --accent: #a65300; --accent-2: #064f9e; --code: #f6f6f6; }
+  header.top, nav.toc { display: none; }
+  h2 { break-after: avoid; }
+  .box, figure, table { break-inside: avoid; }
+  .practice { display: none; }
+}

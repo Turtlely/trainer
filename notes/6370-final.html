@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>6.3700 Final Guide</title>
+<meta name="description" content="Study guide for the MIT 6.3700 final (Fall 2026): a review of L1-L13 and full notes on limit theorems, Bernoulli and Poisson processes, Markov chains, Bayesian and classical inference, and regression." />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="notes.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js" onload="renderNotesMath()"></script>
+<link rel="stylesheet" href="notes.css" />
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <a class="logo" href="../index.html#/course"><b>g</b> grindr</a>
+  <span><a href="index.html">All study guides</a> · <a href="../index.html#/course">6.3700 course page</a></span>
+</header>
+
+<h1>6.3700 final exam study guide</h1>
+<p class="sub">The final covers the whole course. Sections 1–2 compress L1–L13 (Quizzes 1 and 2). Sections 3–10 cover L14–L23 in full: limit theorems, Bernoulli and Poisson processes, Markov chains, Bayesian and classical inference, and linear regression. Lecture numbers follow the Fall 2026 calendar; readings are Bertsekas &amp; Tsitsiklis (B&amp;T).</p>
+
+<nav class="toc">
+  <a href="#basics">1. Review: probability and discrete RVs (L1–L7)</a>
+  <a href="#cont">2. Review: continuous RVs, derived distributions, iterated expectations (L8–L13)</a>
+  <a href="#ineq">3. Markov, Chebyshev, WLLN (L14)</a>
+  <a href="#clt">4. Central limit theorem (L15)</a>
+  <a href="#bern">5. Bernoulli process (L16)</a>
+  <a href="#pois">6. Poisson process (L16–L17)</a>
+  <a href="#mc">7. Markov chains (L18–L20)</a>
+  <a href="#bayes">8. Bayesian inference and least squares (L21)</a>
+  <a href="#classical">9. Classical inference (L22)</a>
+  <a href="#reg">10. Linear regression (L23)</a>
+  <a href="#check">11. Exam strategy and practice map</a>
+</nav>
+
+<!-- ================================================================ 1 -->
+<h2 id="basics"><span class="num">1</span>Review: probability and discrete random variables (L1–L7)</h2>
+<div class="grid2">
+<div class="box key">
+<p><b>Rules</b></p>
+<p>$P(A\cup B)=P(A)+P(B)-P(A\cap B)$</p>
+<p>$P(A\mid B)=\dfrac{P(A\cap B)}{P(B)}$, multiplication rule $P(A\cap B)=P(B)P(A\mid B)$</p>
+<p>Total probability: $P(B)=\sum_i P(A_i)P(B\mid A_i)$ for a partition $\{A_i\}$</p>
+<p>Bayes: $P(A_i\mid B)=\dfrac{P(A_i)P(B\mid A_i)}{\sum_j P(A_j)P(B\mid A_j)}$</p>
+<p>Independence: $P(A\cap B)=P(A)P(B)$. Conditional independence given $C$ is a different property.</p>
+</div>
+<div class="box key">
+<p><b>Counting</b></p>
+<p>Ordered, no repeats: $\frac{n!}{(n-k)!}$. Subsets: $\binom nk$. Partitions into groups of sizes $n_1..n_r$: $\frac{n!}{n_1!\cdots n_r!}$.</p>
+<p><b>Expectation</b></p>
+<p>$E[g(X)]=\sum_x g(x)p_X(x)$; linearity $E[aX+bY]=aE[X]+bE[Y]$ always.</p>
+<p>$\operatorname{Var}(X)=E[X^2]-E[X]^2$, $\operatorname{Var}(aX+b)=a^2\operatorname{Var}(X)$.</p>
+<p>Independent: $E[XY]=E[X]E[Y]$, $\operatorname{Var}(X+Y)=\operatorname{Var}X+\operatorname{Var}Y$.</p>
+<p>Indicators: $E[\mathbf 1_A]=P(A)$. Write counts as sums of indicators.</p>
+</div>
+</div>
+<table>
+<tr><th>Distribution</th><th>PMF / PDF</th><th>Mean</th><th>Variance</th></tr>
+<tr><td>Bernoulli($p$)</td><td>$p_X(1)=p$</td><td>$p$</td><td>$p(1-p)$</td></tr>
+<tr><td>Binomial($n,p$)</td><td>$\binom nk p^k(1-p)^{n-k}$</td><td>$np$</td><td>$np(1-p)$</td></tr>
+<tr><td>Geometric($p$), $k\ge1$</td><td>$(1-p)^{k-1}p$</td><td>$1/p$</td><td>$(1-p)/p^2$</td></tr>
+<tr><td>Pascal($k,p$): time of $k$-th success</td><td>$\binom{t-1}{k-1}p^k(1-p)^{t-k}$, $t\ge k$</td><td>$k/p$</td><td>$k(1-p)/p^2$</td></tr>
+<tr><td>Poisson($\lambda$)</td><td>$e^{-\lambda}\lambda^k/k!$</td><td>$\lambda$</td><td>$\lambda$</td></tr>
+<tr><td>Uniform$\{a..b\}$</td><td>$\frac1{b-a+1}$</td><td>$\frac{a+b}2$</td><td>$\frac{(b-a)(b-a+2)}{12}$</td></tr>
+<tr><td>Uniform$[a,b]$</td><td>$\frac1{b-a}$</td><td>$\frac{a+b}2$</td><td>$\frac{(b-a)^2}{12}$</td></tr>
+<tr><td>Exponential($\lambda$)</td><td>$\lambda e^{-\lambda x}$, $P(X&gt;t)=e^{-\lambda t}$</td><td>$1/\lambda$</td><td>$1/\lambda^2$</td></tr>
+<tr><td>Erlang($k,\lambda$)</td><td>$\frac{\lambda^k y^{k-1}e^{-\lambda y}}{(k-1)!}$</td><td>$k/\lambda$</td><td>$k/\lambda^2$</td></tr>
+<tr><td>Normal($\mu,\sigma^2$)</td><td>$\frac{1}{\sqrt{2\pi}\sigma}e^{-(x-\mu)^2/2\sigma^2}$</td><td>$\mu$</td><td>$\sigma^2$</td></tr>
+</table>
+<p>Memoryless: geometric (discrete) and exponential (continuous) only: $P(X&gt;s+t\mid X&gt;s)=P(X&gt;t)$.</p>
+
+<!-- ================================================================ 2 -->
+<h2 id="cont"><span class="num">2</span>Review: continuous RVs, derived distributions, iterated expectations (L8–L13)</h2>
+<div class="grid2">
+<div class="box key">
+<p><b>Joint and conditional densities</b></p>
+<p>$f_X(x)=\int f_{X,Y}(x,y)\,dy$ (integrate over the support slice!)</p>
+<p>$f_{X\mid Y}(x\mid y)=f_{X,Y}(x,y)/f_Y(y)$; on an event: $f_{X\mid A}(x)=f_X(x)/P(A)$ on $A$.</p>
+<p>Mixed Bayes: $p_{K\mid Y}(k\mid y)=\dfrac{p_K(k)f_{Y\mid K}(y\mid k)}{\sum_j p_K(j)f_{Y\mid K}(y\mid j)}$.</p>
+<p>Normal: $P(X\le x)=\Phi\!\left(\frac{x-\mu}\sigma\right)$, $\Phi(-z)=1-\Phi(z)$; $aX+b\sim N(a\mu+b,a^2\sigma^2)$.</p>
+</div>
+<div class="box key">
+<p><b>Derived distributions</b></p>
+<p>CDF method: $F_Y(y)=P(g(X)\le y)$, then differentiate.</p>
+<p>Strictly monotone $g$: $f_Y(y)=f_X(h(y))\,|h'(y)|$ with $h=g^{-1}$.</p>
+<p>Linear: $f_{aX+b}(y)=\frac1{|a|}f_X\!\left(\frac{y-b}a\right)$.</p>
+<p>Sum of independent: $f_{X+Y}(z)=\int f_X(x)f_Y(z-x)\,dx$ (discrete: a sum). Sum of independent normals is normal.</p>
+</div>
+<div class="box key">
+<p><b>Covariance</b></p>
+<p>$\operatorname{Cov}(X,Y)=E[XY]-E[X]E[Y]$; $\rho=\frac{\operatorname{Cov}}{\sigma_X\sigma_Y}\in[-1,1]$.</p>
+<p>$\operatorname{Var}(\sum X_i)=\sum\operatorname{Var}X_i+2\sum_{i&lt;j}\operatorname{Cov}(X_i,X_j)$.</p>
+<p>Independent ⇒ uncorrelated; not the reverse ($X$ and $X^2$ for symmetric $X$).</p>
+</div>
+<div class="box key">
+<p><b>Iterated expectations and total variance</b></p>
+<p>$E[X]=E\big[E[X\mid Y]\big]$</p>
+<p>$\operatorname{Var}(X)=E\big[\operatorname{Var}(X\mid Y)\big]+\operatorname{Var}\big(E[X\mid Y]\big)$</p>
+<p>Random sum $S=\sum_{i=1}^N X_i$, i.i.d. independent of $N$: $E[S]=E[N]E[X]$, $\operatorname{Var}(S)=E[N]\operatorname{Var}(X)+(E[X])^2\operatorname{Var}(N)$.</p>
+<p>$\operatorname{Cov}(N,S)=E[X]\operatorname{Var}(N)$.</p>
+</div>
+</div>
+<div class="box trap"><p>The random-sum formula needs the $X_i$ to be independent of each other and of $N$. With a shared random term (Quiz 2 review P4, model B) the summands are correlated: go back to total variance with $\operatorname{Var}(S\mid N)$ computed directly. Final exams reuse these ideas (F23 P4 "Fano factor", F24 P1 "mailman").</p></div>
+<div class="box practice"><p><a href="../index.html#/problem/4003">4003</a> · <a href="../index.html#/problem/4004">4004 café</a> · <a href="../index.html#/problem/4005">4005 buoy</a> · <a href="../index.html#/problem/4014">4014 shared noise</a> · <a href="../index.html#/problem/4304">4304 (F23 P4)</a> · <a href="../index.html#/problem/4311">4311 (F24 P1)</a> · <a href="../index.html#/problem/4204">4204</a> · <a href="../index.html#/problem/4205">4205</a> · the Quiz 2 drills in the Drills tab</p></div>
+
+<!-- ================================================================ 3 -->
+<h2 id="ineq"><span class="num">3</span>Markov, Chebyshev, and the weak law of large numbers (L14)</h2>
+<div class="grid2">
+<div class="box key">
+<p><b>Markov</b>: $X\ge0$, $a&gt;0$: $\;P(X\ge a)\le\dfrac{E[X]}{a}$.</p>
+<p><b>Chebyshev</b>: $P(|X-\mu|\ge c)\le\dfrac{\sigma^2}{c^2}$, i.e. $P(|X-\mu|\ge k\sigma)\le\frac1{k^2}$.</p>
+<p>Bounded $X\in[a,b]$: $\sigma^2\le\frac{(b-a)^2}4$, so $P(|X-\mu|\ge c)\le\frac{(b-a)^2}{4c^2}$.</p>
+</div>
+<div class="box key">
+<p><b>Sample mean</b> $M_n=\frac1n\sum_{i=1}^nX_i$ (i.i.d., mean $\mu$, variance $\sigma^2$):</p>
+<p>$E[M_n]=\mu,\quad \operatorname{Var}(M_n)=\dfrac{\sigma^2}{n}$</p>
+<p><b>WLLN</b>: $P(|M_n-\mu|\ge\epsilon)\le\dfrac{\sigma^2}{n\epsilon^2}\to0$ for every $\epsilon&gt;0$.</p>
+</div>
+</div>
+<p><b>Convergence in probability</b>: $Y_n\to a$ if $P(|Y_n-a|\ge\epsilon)\to0$ for every $\epsilon&gt;0$. It does <i>not</i> imply $E[Y_n]\to a$: $Y_n=n$ with probability $\frac1n$ (else 0) converges to 0, but $E[Y_n]=1$ (F23 P1). <b>Mean-square</b> convergence ($E[(Y_n-a)^2]\to0$) implies convergence in probability (Markov on $(Y_n-a)^2$).</p>
+<p>To show $Y_n\to a$: compute $P(|Y_n-a|\ge\epsilon)$ directly (for example $P(\min X_i\ge\epsilon)=(1-\epsilon)^n$), or show $E[Y_n]\to a$ and $\operatorname{Var}(Y_n)\to0$ and use Chebyshev.</p>
+<div class="box ex">
+<p><b>Polling</b> (Rec 14): estimate $p$ by $M_n$. $\operatorname{Var}(M_n)=\frac{p(1-p)}n\le\frac1{4n}$. Chebyshev, worst case: $P(|M_n-p|\ge\epsilon)\le\frac1{4n\epsilon^2}$. For $\epsilon=0.01$ and error probability $\le0.05$: $n\ge\frac{1}{4(0.0001)(0.05)}=50{,}000$. The CLT gives $n\ge\left(\frac{1.96}{2\epsilon}\right)^2\approx9{,}604$.</p>
+</div>
+<div class="box key"><p><b>Chernoff-type bound</b> (F24 P4): for independent zero-mean $X_k$ with $E[e^{sX}]\le e^{s^2/2}$, $P(S\ge\epsilon)\le e^{-s\epsilon}\,E[e^{sS}]$, then minimize over $s$. Weighted averages $\frac{\sum a_kX_k}{\sum a_k}$ obey a WLLN when $\frac{(\sum a_k)^2}{\sum a_k^2}\to\infty$ (no single weight dominates); with $a_k=2^k$ the last term dominates and the average does not converge.</p></div>
+<div class="box practice"><p><a href="../index.html#/problem/4101">4101</a> · <a href="../index.html#/problem/4102">4102 polling</a> · <a href="../index.html#/problem/4103">4103</a> · <a href="../index.html#/problem/4104">4104</a> · <a href="../index.html#/problem/4207">4207</a> · <a href="../index.html#/problem/4208">4208</a> · <a href="../index.html#/problem/4301">4301 (F23 P1)</a> · <a href="../index.html#/problem/4314">4314 (F24 P4)</a></p></div>
+
+<!-- ================================================================ 4 -->
+<h2 id="clt"><span class="num">4</span>Central limit theorem (L15)</h2>
+<div class="box key">
+<p>$S_n=X_1+\dots+X_n$, i.i.d., mean $\mu$, variance $\sigma^2$. Three scalings:</p>
+<p>$S_n$: variance $n\sigma^2$ (spreads out). $\;M_n=S_n/n$: variance $\sigma^2/n$ (concentrates, WLLN). $\;\dfrac{S_n-n\mu}{\sigma\sqrt n}$: variance 1.</p>
+$$Z_n=\frac{S_n-n\mu}{\sigma\sqrt n}\;\Longrightarrow\; P(Z_n\le z)\to\Phi(z)\quad\text{for every }z.$$
+<p>Use: treat $S_n$ as $N(n\mu,n\sigma^2)$ and $M_n$ as $N(\mu,\sigma^2/n)$.</p>
+</div>
+<div class="grid2">
+<div class="box">
+<p><b>Recipe</b></p>
+<ol><li>Write the event in terms of $S_n$ (or $M_n$).</li><li>Find its mean and variance.</li><li>Standardize; look up $\Phi$.</li></ol>
+<p><b>Continuity correction</b> for integer-valued $S_n$: $P(S_n\le k)\approx\Phi\!\left(\frac{k+\frac12-n\mu}{\sigma\sqrt n}\right)$, $P(S_n=k)\approx\Phi(\tfrac{k+1/2-n\mu}{\sigma\sqrt n})-\Phi(\tfrac{k-1/2-n\mu}{\sigma\sqrt n})$.</p>
+<p><b>De Moivre–Laplace</b>: Binomial($n,p$) ≈ $N(np,np(1-p))$.</p>
+</div>
+<div class="box">
+<p><b>Values to know</b></p>
+<table>
+<tr><th>$z$</th><td>1</td><td>1.28</td><td>1.645</td><td>1.96</td><td>2</td><td>2.576</td><td>3</td></tr>
+<tr><th>$\Phi(z)$</th><td>.8413</td><td>.90</td><td>.95</td><td>.975</td><td>.9772</td><td>.995</td><td>.9987</td></tr>
+</table>
+<p>Two-sided: $P(|Z|\le1.96)=0.95$, $P(|Z|\le2.576)=0.99$.</p>
+</div>
+</div>
+<div class="box ex">
+<p><b>Sample size</b> (Rec 15): want $P(|M_n-h|\le0.05)\ge0.99$ with $\sigma=1$. CLT: $\frac{0.05\sqrt n}{\sigma}\ge2.576$, so $n\ge2654$. Chebyshev would need $n\ge\frac{\sigma^2}{0.01\cdot0.05^2}=40{,}000$.</p>
+<p><b>Inverse questions</b>: "first day $N$ the total exceeds 1000": $\{N\ge220\}=\{S_{219}\le1000\}$. <b>Products</b>: take logs, $\ln V=\sum\ln X_i$ (PS7 P9).</p>
+</div>
+<div class="box practice"><p><a href="../index.html#/problem/4111">4111</a> · <a href="../index.html#/problem/4112">4112 gadgets</a> · <a href="../index.html#/problem/4113">4113</a> · <a href="../index.html#/problem/4209">4209 log CLT</a> · <a href="../index.html#/problem/4223">4223</a> · <a href="../index.html#/problem/255">255 hundred dice</a></p></div>
+
+<!-- ================================================================ 5 -->
+<h2 id="bern"><span class="num">5</span>Bernoulli process (L16)</h2>
+<p>A sequence of independent trials $X_1,X_2,\dots$, each a success with probability $p$.</p>
+<table>
+<tr><th>Quantity</th><th>Distribution</th></tr>
+<tr><td>successes in $n$ trials</td><td>Binomial($n,p$)</td></tr>
+<tr><td>time of the first success; each interarrival time $T_k$</td><td>Geometric($p$), independent</td></tr>
+<tr><td>time $Y_k$ of the $k$-th success</td><td>Pascal: $\binom{t-1}{k-1}p^k(1-p)^{t-k}$; mean $k/p$, variance $k(1-p)/p^2$</td></tr>
+</table>
+<div class="grid2">
+<div class="box key"><p><b>Fresh start</b>: after any time $n$, or after any random time $N$ determined by the past (a stopping time, such as "the first success after two successes in a row"), the future trials are again a Bernoulli($p$) process, independent of the past.</p><p>Example: $P(X_{N+1}=X_{N+2}=0)=(1-p)^2$.</p></div>
+<div class="box key"><p><b>Merging</b> independent processes $p$ and $q$: a Bernoulli process with $p+q-pq$ (a success if either succeeds).</p><p><b>Splitting</b>: keep each success with probability $q$, independently: kept successes form Bernoulli($pq$); the rest Bernoulli($p(1-q)$). They are <i>not</i> independent of each other.</p></div>
+</div>
+<p><b>Poisson approximation</b>: Binomial($n,p$) with $n$ large, $p$ small, $np=\lambda$ ≈ Poisson($\lambda$). Example: $P(\text{at least one error})=1-(1-p)^n\approx1-e^{-np}$.</p>
+<div class="box ex"><p>A geometric($q$) number of geometric($p$) times is geometric($pq$): split a Bernoulli($p$) process; each success is "special" with probability $q$; the sum is the time of the first special success (Rec 16 P4).</p></div>
+<div class="box practice"><p><a href="../index.html#/problem/4121">4121</a> · <a href="../index.html#/problem/4122">4122 Pascal</a> · <a href="../index.html#/problem/4123">4123</a> · <a href="../index.html#/problem/4124">4124</a> · <a href="../index.html#/problem/4221">4221 split and merge</a> · <a href="../index.html#/problem/234">234</a></p></div>
+
+<!-- ================================================================ 6 -->
+<h2 id="pois"><span class="num">6</span>Poisson process (L16–L17)</h2>
+<div class="box key">
+<p>Rate $\lambda$; independent counts in disjoint intervals; the count in an interval of length $\tau$ depends only on $\tau$:</p>
+$$P(k,\tau)=e^{-\lambda\tau}\frac{(\lambda\tau)^k}{k!},\qquad E=\operatorname{Var}=\lambda\tau.$$
+<p>Small interval $\delta$: one arrival w.p. $\approx\lambda\delta$, two or more w.p. $o(\delta)$.</p>
+<p>Interarrival times: i.i.d. Exp($\lambda$). Time of the $k$-th arrival $Y_k$: Erlang($k,\lambda$), mean $k/\lambda$, variance $k/\lambda^2$.</p>
+<p>$P(Y_k&gt;t)=P(\text{fewer than }k\text{ arrivals in }[0,t])=\sum_{j=0}^{k-1}P(j,t)$.</p>
+</div>
+<table>
+<tr><th>Bernoulli</th><th>Poisson</th></tr>
+<tr><td>discrete time, $p$ per trial</td><td>continuous time, rate $\lambda$</td></tr>
+<tr><td>binomial counts</td><td>Poisson counts</td></tr>
+<tr><td>geometric interarrivals</td><td>exponential interarrivals</td></tr>
+<tr><td>Pascal $k$-th arrival</td><td>Erlang $k$-th arrival</td></tr>
+</table>
+<h3>Merging, splitting, competing exponentials</h3>
+<ul>
+<li><b>Merging</b> independent Poisson($\lambda_1$) and Poisson($\lambda_2$): Poisson($\lambda_1+\lambda_2$). Each arrival comes from process 1 with probability $\frac{\lambda_1}{\lambda_1+\lambda_2}$, independently of everything else.</li>
+<li><b>Splitting</b>: keep each arrival w.p. $p$: Poisson($p\lambda$) and Poisson($(1-p)\lambda$), and these two <b>are independent</b> (unlike Bernoulli splitting).</li>
+<li>$\min$ of independent Exp($\lambda_i$) is Exp($\sum\lambda_i$); $P(\text{the }i\text{-th is smallest})=\lambda_i/\sum\lambda_j$. By memorylessness, after the first event the race restarts.</li>
+<li>Example: 5 busy courts with Exp(mean 40 min) each: departures come at rate $\frac5{40}$; waiting for $k+1$ departures takes $8(k+1)$ minutes on average.</li>
+</ul>
+<h3>Conditioning on the count</h3>
+<p>Given $n$ arrivals in $[0,t]$, the arrival times are $n$ i.i.d. Uniform$[0,t]$ points (sorted). So given 3 calls in 90 minutes, $P(\text{all in the first }30)=(1/3)^3$.</p>
+<h3>Random incidence</h3>
+<div class="box key">
+<p>An observer arriving at a "random" time lands in a long interval more often. For a Poisson process the interval containing the observation time is the sum of the time back to the last arrival and the time to the next: Exp + Exp = Erlang(2), mean $2/\lambda$, twice the mean interarrival time.</p>
+<p>General interarrival $X$: the observed interval has $P(\text{length }x)=\frac{x\,p_X(x)}{E[X]}$ (length-biased), mean $\frac{E[X^2]}{E[X]}$, and the expected wait is half of that: $\frac{E[X^2]}{2E[X]}$.</p>
+<p>Bus paradox (Rec 18): gaps $\frac12$ w.p. $1-\frac1n$, $\frac{n+1}2$ w.p. $\frac1n$: mean gap 1, expected wait $\frac{n+3}8$.</p>
+</div>
+<div class="box trap"><p>"Time until the next arrival" is Exp($\lambda$) from <i>any</i> fixed time, whatever happened before (memoryless). Do not add the time already waited. And a fixed number of arrivals by time $t$ is Poisson; a fixed number of arrivals <i>needed</i> is Erlang.</p></div>
+<div class="box practice"><p><a href="../index.html#/problem/4131">4131 IRS</a> · <a href="../index.html#/problem/4132">4132 fishing</a> · <a href="../index.html#/problem/4133">4133 tennis</a> · <a href="../index.html#/problem/4134">4134</a> · <a href="../index.html#/problem/4143">4143 bus paradox</a> · <a href="../index.html#/problem/4222">4222 shuttles</a> · <a href="../index.html#/problem/4224">4224</a> · <a href="../index.html#/problem/4225">4225</a> · <a href="../index.html#/problem/4226">4226</a> · <a href="../index.html#/problem/237">237</a> · <a href="../index.html#/problem/240">240</a></p></div>
+
+<!-- ================================================================ 7 -->
+<h2 id="mc"><span class="num">7</span>Markov chains (L18–L20)</h2>
+<div class="box key">
+<p><b>Markov property</b>: $P(X_{n+1}=j\mid X_n=i,X_{n-1},\dots)=p_{ij}$. Rows of the transition matrix sum to 1.</p>
+<p><b>$n$-step</b> (Chapman–Kolmogorov): $r_{ij}(n)=\sum_k r_{ik}(n-1)\,p_{kj}$, i.e. $R(n)=P^n$. Path probability = product of transition probabilities.</p>
+</div>
+<p><b>Choosing a state</b>: the state must carry everything the future needs (umbrellas at the current location; number of red balls in urn 1; time since the last arrival). A process is Markov if the next state depends only on the current state, not on how it got there (PS9 P6: "max so far" yes; "sum of the last two rolls" no).</p>
+
+<h3>Classification</h3>
+<ul>
+<li>$j$ is <b>accessible</b> from $i$ if $r_{ij}(n)&gt;0$ for some $n$. $A(i)$ = states accessible from $i$.</li>
+<li>$i$ is <b>recurrent</b> if every $j$ accessible from $i$ can reach $i$ back; otherwise <b>transient</b> (visited finitely often).</li>
+<li>A <b>recurrent class</b> = the states accessible from a recurrent state. Once entered, never left. A chain can have several recurrent classes plus transient states.</li>
+<li>A recurrent class is <b>periodic</b> with period $d&gt;1$ if its states split into $d$ groups visited in cyclic order; otherwise aperiodic. A self-loop makes it aperiodic; cycle lengths 2 and 3 give $\gcd=1$, aperiodic.</li>
+</ul>
+<h3>Steady state</h3>
+<div class="box key">
+<p><b>Theorem</b>: if the recurrent states form a <b>single aperiodic</b> class, then $r_{ij}(n)\to\pi_j$ for every start $i$, where $\pi$ is the unique solution of</p>
+$$\pi_j=\sum_k\pi_k\,p_{kj}\ \ \text{(balance)},\qquad\sum_j\pi_j=1.$$
+<p>Transient states get $\pi_j=0$. Interpretations: $\pi_j$ = long-run fraction of time in $j$; $\pi_ip_{ij}$ = long-run frequency of $i\to j$ transitions; mean recurrence time of $j$ = $1/\pi_j$.</p>
+<p><b>Two-state chain</b> ($p_{12}=a$, $p_{21}=b$): $\pi_1=\frac{b}{a+b}$, $\pi_2=\frac{a}{a+b}$.</p>
+<p><b>Birth–death</b> (moves only to neighbours): local balance $\pi_i b_i=\pi_{i+1}d_{i+1}$, so $\pi_{i+1}=\pi_i\frac{b_i}{d_{i+1}}$.</p>
+</div>
+<h3>Absorption and first passage (L20)</h3>
+<div class="box key">
+<p><b>Absorption probability</b> into absorbing state $s$: $a_s=1$, $a_i=0$ for other absorbing states (and for recurrent classes that cannot reach $s$), and for transient $i$: $a_i=\sum_j p_{ij}a_j$.</p>
+<p><b>Expected time to absorption</b>: $\mu_i=0$ for absorbing (recurrent) states; for transient $i$: $\mu_i=1+\sum_jp_{ij}\mu_j$.</p>
+<p><b>Mean first passage</b> to $s$: $t_s=0$, $t_i=1+\sum_jp_{ij}t_j$. <b>Mean recurrence</b>: $t^*_s=1+\sum_jp_{sj}t_j=1/\pi_s$.</p>
+</div>
+<div class="box ex">
+<p><b>Gambler's ruin</b>, fair coin, absorb at 0 and $m$, start at $i$: win probability $i/m$; expected duration $\mu_i=i(m-i)$ (second difference $-2$).</p>
+<p><b>Patterns</b>: states = longest useful suffix seen. HHT before HTT: $\frac23$. Flips until $n$ heads in a row: $E_n=2E_{n-1}+2=2^{n+1}-2$.</p>
+<p><b>Two umbrellas</b> (F24 P3), state = umbrellas at the current place: $0\to2$; $1\to2$ (rain) or $1\to1$; $2\to1$ (rain) or $2\to0$. With $p=\frac12$: $\pi=(0.2,0.4,0.4)$; wet fraction $=\pi_0p=0.1$.</p>
+</div>
+<div class="box trap"><p>Steady-state probabilities answer "long run" questions only when the chain has one aperiodic recurrent class. With two recurrent classes the limit depends on the start (use absorption probabilities). With a periodic class $r_{ij}(n)$ oscillates, but the long-run <i>fraction</i> of time is still given by the balance equations.</p></div>
+<div class="box practice"><p><a href="../index.html#/problem/4141">4141 spiders and fly</a> · <a href="../index.html#/problem/4142">4142</a> · <a href="../index.html#/problem/4231">4231</a> · <a href="../index.html#/problem/4232">4232 classification</a> · <a href="../index.html#/problem/4233">4233</a> · <a href="../index.html#/problem/4234">4234 gate</a> · <a href="../index.html#/problem/4235">4235 door</a> · <a href="../index.html#/problem/4236">4236</a> · <a href="../index.html#/problem/4237">4237 ruin</a> · <a href="../index.html#/problem/4238">4238 HHT/HTT</a> · <a href="../index.html#/problem/4239">4239</a> · <a href="../index.html#/problem/4240">4240</a> · <a href="../index.html#/problem/4313">4313 (F24 P3)</a> · <a href="../index.html#/problem/246">246</a> · <a href="../index.html#/problem/249">249</a></p></div>
+
+<!-- ================================================================ 8 -->
+<h2 id="bayes"><span class="num">8</span>Bayesian inference and least squares estimation (L21)</h2>
+<p>The unknown $\Theta$ is a random variable with a <b>prior</b>; the observation $X$ has a <b>likelihood</b> $p_{X\mid\Theta}$ or $f_{X\mid\Theta}$. Everything follows from the <b>posterior</b>:</p>
+$$f_{\Theta\mid X}(\theta\mid x)=\frac{f_\Theta(\theta)f_{X\mid\Theta}(x\mid\theta)}{\int f_\Theta(\theta')f_{X\mid\Theta}(x\mid\theta')\,d\theta'}\ \propto\ \text{prior}\times\text{likelihood}.$$
+<table>
+<tr><th>Estimator</th><th>Definition</th><th>Minimizes</th></tr>
+<tr><td>MAP</td><td>$\hat\theta=\arg\max_\theta$ posterior</td><td>probability of error (discrete $\Theta$)</td></tr>
+<tr><td>LMS (least mean squares)</td><td>$\hat\theta=E[\Theta\mid X=x]$</td><td>$E[(\Theta-\hat\theta)^2\mid X=x]$; error = $\operatorname{Var}(\Theta\mid X=x)$</td></tr>
+<tr><td>Linear LMS</td><td>$\hat\Theta=E[\Theta]+\frac{\operatorname{Cov}(\Theta,X)}{\operatorname{Var}(X)}(X-E[X])$</td><td>mean squared error over linear functions; MSE $=(1-\rho^2)\operatorname{Var}(\Theta)$</td></tr>
+</table>
+<div class="grid2">
+<div class="box key">
+<p><b>Normal prior, normal noise</b>: $\Theta\sim N(x_0,\sigma_0^2)$, $X_i=\Theta+W_i$ with $W_i\sim N(0,\sigma_i^2)$ independent. The posterior is normal with</p>
+$$\hat\theta=\frac{\frac{x_0}{\sigma_0^2}+\sum_i\frac{x_i}{\sigma_i^2}}{\frac1{\sigma_0^2}+\sum_i\frac1{\sigma_i^2}},\qquad \frac1{\sigma_{\text{post}}^2}=\frac1{\sigma_0^2}+\sum_i\frac1{\sigma_i^2}.$$
+<p>MAP = LMS = linear LMS here (a precision-weighted average).</p>
+</div>
+<div class="box key">
+<p><b>Hypothesis testing</b> ($\Theta\in\{H_0,H_1\}$): MAP rule: choose $H_1$ if $p(H_1)f(x\mid H_1)&gt;p(H_0)f(x\mid H_0)$. This minimizes the probability of error</p>
+$$P(\text{error})=\sum_iP(H_i)\,P(\text{decide other}\mid H_i).$$
+<p>Equal priors and $N(\pm\mu,\sigma^2)$: decide by the sign of $x$; $P(\text{error})=\Phi(-\mu/\sigma)$.</p>
+</div>
+</div>
+<div class="box ex">
+<p><b>F23 P2</b>: $Y=a_1X_1+a_2X_2$ with $X_i\sim N(\pm\mu_i,\sigma_i^2)$. Then $P(\text{error})=\Phi\!\left(-\frac{|a_1\mu_1+a_2\mu_2|}{\sqrt{a_1^2\sigma_1^2+a_2^2\sigma_2^2}}\right)$, best at $a_i\propto\mu_i/\sigma_i^2$ (weight by signal over noise variance). Maximizing the correlation with the label gives the same weights.</p>
+<p><b>Uniform reading</b> (Quiz 2 review P2): the posterior's support comes from the likelihood ($\theta&gt;t$); keep the support when you normalize.</p>
+<p><b>Beta prior</b> for a coin bias: prior $\propto\theta^{\alpha-1}(1-\theta)^{\beta-1}$; after $k$ heads in $n$ tosses the posterior is Beta($\alpha+k,\beta+n-k$), mean $\frac{\alpha+k}{\alpha+\beta+n}$, MAP $\frac{\alpha+k-1}{\alpha+\beta+n-2}$. Uniform prior: MAP $=k/n$, LMS $=\frac{k+1}{n+2}$.</p>
+</div>
+<div class="box practice"><p><a href="../index.html#/problem/4302">4302 (F23 P2)</a> · <a href="../index.html#/problem/4303">4303 (F23 P3)</a> · <a href="../index.html#/problem/4012">4012</a> · <a href="../index.html#/problem/258">258 MAP coin</a> · <a href="../index.html#/problem/261">261 posterior variance</a> · <a href="../index.html#/problem/264">264</a></p></div>
+
+<!-- ================================================================ 9 -->
+<h2 id="classical"><span class="num">9</span>Classical inference: sample mean, confidence intervals, maximum likelihood (L22)</h2>
+<p>Now $\theta$ is an <b>unknown constant</b> (no prior). An estimator $\hat\Theta_n$ is a function of the data, so it is a random variable.</p>
+<div class="grid2">
+<div class="box key">
+<p><b>Properties</b></p>
+<p>Bias $=E[\hat\Theta_n]-\theta$; unbiased if 0 for every $\theta$.</p>
+<p>Consistent: $\hat\Theta_n\to\theta$ in probability.</p>
+<p>$\text{MSE}=E[(\hat\Theta_n-\theta)^2]=\text{bias}^2+\operatorname{Var}(\hat\Theta_n)$.</p>
+<p>Sample mean: unbiased, $\operatorname{Var}=\sigma^2/n$, consistent (WLLN).</p>
+<p>Sample variance: $\hat S^2=\frac1{n-1}\sum(X_i-M_n)^2$ is unbiased; the $\frac1n$ version is biased (but consistent).</p>
+</div>
+<div class="box key">
+<p><b>Maximum likelihood</b>: $\hat\theta_{ML}=\arg\max_\theta p_X(x;\theta)$; usually maximize the log-likelihood $\sum_i\ln f(x_i;\theta)$ and set the derivative to 0 (check boundaries!).</p>
+<table>
+<tr><td>Bernoulli($p$)</td><td>$\hat p=k/n$</td></tr>
+<tr><td>Exponential($\lambda$)</td><td>$\hat\lambda=n/\sum x_i$</td></tr>
+<tr><td>Normal $\mu$, $\sigma^2$</td><td>$\hat\mu=M_n$, $\hat\sigma^2=\frac1n\sum(x_i-M_n)^2$</td></tr>
+<tr><td>Uniform$[0,\theta]$</td><td>$\hat\theta=\max_i x_i$ (biased: $E=\frac n{n+1}\theta$)</td></tr>
+<tr><td>Poisson($\lambda$)</td><td>$\hat\lambda=M_n$</td></tr>
+</table>
+<p>ML is invariant: the ML estimate of $g(\theta)$ is $g(\hat\theta_{ML})$.</p>
+</div>
+</div>
+<div class="box key">
+<p><b>Confidence interval</b> at level $1-\alpha$: a random interval $[\hat\Theta^-,\hat\Theta^+]$ with $P(\hat\Theta^-\le\theta\le\hat\Theta^+)\ge1-\alpha$ for every $\theta$. With the CLT:</p>
+$$M_n\pm z\,\frac{\sigma}{\sqrt n},\qquad \Phi(z)=1-\tfrac\alpha2\ \ (z=1.96\text{ for }95\%).$$
+<p>Unknown $\sigma$: use the sample standard deviation (for small $n$ with normal data, the $t$ distribution with $n-1$ degrees of freedom), or an upper bound ($\sigma\le\frac12$ for Bernoulli). The interval is random; $\theta$ is not. "95%" is a statement about the procedure, not about this one interval.</p>
+</div>
+<div class="box ex">
+<p><b>F24 P2</b>: $Y=\theta+X+W$ with $\theta$ unknown, $X,W$ normal. $\hat\theta_{ML}=y$, and plugging it in leaves nothing to estimate $X$ with ($\hat X=0$): the constant explains the observation. With two readings and the <i>same</i> $X$, $Y_1-Y_2$ does not depend on $\theta$ or $X$, so again $\hat X=0$. With independent $X_1,X_2$: $\hat X_1=\frac{\sigma_X^2}{\sigma_X^2+\sigma_W^2}\cdot\frac{y_1-y_2}2$.</p>
+<p><b>F23 P3</b>: MLE of a start point from $X_2=X_0+S_1+S_2$ depends on which of $p^2$, $2p(1-p)$, $(1-p)^2$ is largest; a prior changes the comparison by the prior's density ratio.</p>
+</div>
+<div class="box practice"><p><a href="../index.html#/problem/4312">4312 (F24 P2)</a> · <a href="../index.html#/problem/4303">4303 (F23 P3)</a> · <a href="../index.html#/problem/267">267 unbiased uniform</a> · <a href="../index.html#/problem/270">270 poll CI</a></p></div>
+
+<!-- ================================================================ 10 -->
+<h2 id="reg"><span class="num">10</span>Linear regression (L23)</h2>
+<p>Data pairs $(x_i,y_i)$, model $y\approx\theta_0+\theta_1x$. Least squares: minimize $\sum_i(y_i-\theta_0-\theta_1x_i)^2$. Setting both partial derivatives to 0:</p>
+$$\hat\theta_1=\frac{\sum_i(x_i-\bar x)(y_i-\bar y)}{\sum_i(x_i-\bar x)^2},\qquad \hat\theta_0=\bar y-\hat\theta_1\bar x.$$
+<ul>
+<li>The fitted line passes through $(\bar x,\bar y)$. The residuals sum to 0.</li>
+<li>If $Y_i=\theta_0+\theta_1x_i+W_i$ with i.i.d. normal $W_i$, least squares = <b>maximum likelihood</b>.</li>
+<li>It has the same form as linear LMS: $\hat\theta_1$ = (sample covariance)/(sample variance of $x$).</li>
+<li>Several variables or nonlinear features ($x^2$, $\ln x$): same method with more parameters; the model must be linear in the $\theta$'s.</li>
+</ul>
+<div class="box ex"><p>Points $(0,1),(1,3),(2,4)$: $\bar x=1$, $\bar y=\frac83$. $\sum(x-\bar x)(y-\bar y)=(-1)(-\frac53)+0+(1)(\frac43)=3$; $\sum(x-\bar x)^2=2$. So $\hat\theta_1=1.5$, $\hat\theta_0=\frac83-1.5=\frac76$.</p></div>
+<p class="small">L23 is on Dec 9; check the slides for the exact notation and any extra topics (for example confidence intervals for $\theta_1$).</p>
+
+<!-- ================================================================ 11 -->
+<h2 id="check"><span class="num">11</span>Exam strategy and practice map</h2>
+<div class="grid2">
+<div class="box">
+<p><b>Recognize the model first</b></p>
+<ul>
+<li>"Independent trials, count/time of successes" → Bernoulli process.</li>
+<li>"Arrivals at rate λ", "exponential times" → Poisson process; look for merging, splitting, memorylessness.</li>
+<li>"State changes with fixed probabilities" → Markov chain: define states, draw it, classify, then balance or absorption equations.</li>
+<li>"Sum/average of many i.i.d." → mean and variance, then Chebyshev (a bound) or CLT (an approximation). Read which one the question asks for.</li>
+<li>"Random unknown with a prior" → Bayesian (MAP/LMS). "Unknown constant" → ML, confidence intervals.</li>
+<li>"Random number of terms" or "hierarchical model" → iterated expectations and total variance.</li>
+</ul>
+</div>
+<div class="box">
+<p><b>Past finals (timed 3-hour exams on the course page)</b></p>
+<table>
+<tr><th>Problem</th><th>Fall 2023</th><th>Fall 2024</th></tr>
+<tr><td>1</td><td><a href="../index.html#/problem/4301">convergence</a></td><td><a href="../index.html#/problem/4311">iterated expectations</a></td></tr>
+<tr><td>2</td><td><a href="../index.html#/problem/4302">hypothesis test</a></td><td><a href="../index.html#/problem/4312">ML vs LMS</a></td></tr>
+<tr><td>3</td><td><a href="../index.html#/problem/4303">MLE and MAP</a></td><td><a href="../index.html#/problem/4313">Markov chain</a></td></tr>
+<tr><td>4</td><td><a href="../index.html#/problem/4304">random sums</a></td><td><a href="../index.html#/problem/4314">laws of large numbers</a></td></tr>
+</table>
+<p>Also: the <a href="../index.html#/problem/4001">Fall 2026 Quiz 2</a> and the course page's practice final (14 problems drawn across L1–L23).</p>
+</div>
+</div>
+<div class="box trap"><p>Common losses: forgetting the support when integrating a joint density; using the random-sum formula with dependent terms; Chebyshev with $c$ measured from 0 instead of from the mean; CLT without the continuity correction on integer counts; steady-state answers for a chain with two recurrent classes; confusing "number of arrivals by $t$" (Poisson) with "time of the $k$-th arrival" (Erlang).</p></div>
+<p class="small">Written for grindr from the Fall 2026 6.3700 lectures (L14–L19 slides), recitations 14–18, problem sets 7–9, and the Fall 2023/2024 finals. Answers marked "worked out here" on the site have no posted official solution yet.</p>
+</div>
+</body>
+</html>

@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>6.3000 Final Guide</title>
+<meta name="description" content="Study guide for the MIT 6.3000 final (Fall 2026): Fourier series and transforms, sampling, LTI systems, modulation, the DFT, STFT, FFT, 2D Fourier transforms, image filtering and inverse filtering." />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<script src="notes.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js" onload="renderNotesMath()"></script>
+<link rel="stylesheet" href="notes.css" />
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <a class="logo" href="../index.html#/course"><b>g</b> grindr</a>
+  <span><a href="index.html">All study guides</a> · <a href="../index.html#/course">6.3000 course page</a></span>
+</header>
+
+<h1>6.3000 final exam study guide</h1>
+<p class="sub">The final (<b>Mon Dec 14, 1:30–4:30 pm</b>, three handwritten sheets) covers all lectures L1–L19, recitations, and homework. Sections 1–7 review the Quiz 1 and Quiz 2 material. Sections 8–12 cover the material after Quiz 2: the STFT, speech, the FFT, 2D Fourier transforms, and image filtering. Past finals are mostly matching problems; section 13 collects the matching rules.</p>
+
+<nav class="toc">
+  <a href="#conv">1. Conventions and the five Fourier representations</a>
+  <a href="#fs">2. Sinusoids and Fourier series</a>
+  <a href="#ft">3. Fourier transforms: pairs and properties</a>
+  <a href="#samp">4. Sampling and aliasing</a>
+  <a href="#lti">5. Systems, convolution, frequency response</a>
+  <a href="#comm">6. Modulation and communication</a>
+  <a href="#dft">7. The DFT and circular convolution</a>
+  <a href="#stft">8. STFT, spectrograms, windows, overlap-add (L14)</a>
+  <a href="#speech">9. Speech (L15)</a>
+  <a href="#fft">10. The FFT (L16)</a>
+  <a href="#twod">11. 2D Fourier transforms (L17–L18)</a>
+  <a href="#filt">12. 2D convolution, image filtering, inverse filtering (L18–L19)</a>
+  <a href="#match">13. Matching rules and practice map</a>
+</nav>
+
+<!-- ================================================================ 1 -->
+<h2 id="conv"><span class="num">1</span>Conventions and the five Fourier representations</h2>
+<p>$\omega$ is CT angular frequency (rad/s); $\Omega$ is DT angular frequency (rad/sample). In 6.3000 the <b>analysis</b> equations of the series and the DFT carry the $\frac1T$ or $\frac1N$.</p>
+<table>
+<tr><th>Representation</th><th>Analysis</th><th>Synthesis</th><th>Spectrum is</th></tr>
+<tr><td>CT Fourier series, period $T$, $\omega_0=\frac{2\pi}T$</td><td>$a_k=\frac1T\int_T x(t)e^{-jk\omega_0t}dt$</td><td>$x(t)=\sum_k a_ke^{jk\omega_0t}$</td><td>discrete, aperiodic</td></tr>
+<tr><td>DT Fourier series, period $N$, $\Omega_0=\frac{2\pi}N$</td><td>$a_k=\frac1N\sum_{n=\langle N\rangle}x[n]e^{-jk\Omega_0n}$</td><td>$x[n]=\sum_{k=\langle N\rangle}a_ke^{jk\Omega_0n}$</td><td>discrete, periodic $N$</td></tr>
+<tr><td>CT Fourier transform</td><td>$X(\omega)=\int x(t)e^{-j\omega t}dt$</td><td>$x(t)=\frac1{2\pi}\int X(\omega)e^{j\omega t}d\omega$</td><td>continuous, aperiodic</td></tr>
+<tr><td>DT Fourier transform</td><td>$X(\Omega)=\sum_nx[n]e^{-j\Omega n}$</td><td>$x[n]=\frac1{2\pi}\int_{2\pi}X(\Omega)e^{j\Omega n}d\Omega$</td><td>continuous, periodic $2\pi$</td></tr>
+<tr><td>DFT, length $N$</td><td>$X[k]=\frac1N\sum_{n=0}^{N-1}x[n]e^{-j\frac{2\pi kn}N}$</td><td>$x[n]=\sum_{k=0}^{N-1}X[k]e^{j\frac{2\pi kn}N}$</td><td>discrete, periodic $N$</td></tr>
+</table>
+<div class="box key"><p><b>Duality of structure</b>: discrete in one domain ⇔ periodic in the other; periodic in one ⇔ discrete in the other. The DFT of $N$ samples equals the DTFS of their periodic extension, and $X[k]=\frac1NX(\Omega)\big|_{\Omega=2\pi k/N}$ for a signal that is zero outside $0\le n&lt;N$.</p></div>
+
+<!-- ================================================================ 2 -->
+<h2 id="fs"><span class="num">2</span>Sinusoids and Fourier series (L1–L3, L5)</h2>
+<ul>
+<li>$A\cos(\omega t+\phi)=\operatorname{Re}\{Ae^{j\phi}e^{j\omega t}\}=\frac A2e^{j\phi}e^{j\omega t}+\frac A2e^{-j\phi}e^{-j\omega t}$. So $a\,e^{j\Omega n}+a^*e^{-j\Omega n}=2|a|\cos(\Omega n+\angle a)$.</li>
+<li>$c\cos\theta+d\sin\theta=\operatorname{Re}\{(c-jd)e^{j\theta}\}$: amplitude $\sqrt{c^2+d^2}$, phase $-\arctan\frac dc$ (pick the right quadrant).</li>
+<li>Reading a sampled sinusoid: period $N$ samples → $\Omega=\frac{2\pi}N$; first peak at $n_p$ → phase $\phi=-\Omega n_p$.</li>
+<li>Real $x$: $a_{-k}=a_k^*$ (even magnitude, odd phase). Even $x$: real $a_k$. Odd $x$: imaginary $a_k$. $a_0$ = average value.</li>
+<li>Time shift $x(t-t_0)$: $a_ke^{-jk\omega_0t_0}$ (linear phase in $k$). Derivative: $jk\omega_0a_k$. Discontinuities give $a_k\sim\frac1k$; a continuous signal with a kink gives $\sim\frac1{k^2}$.</li>
+<li>Square wave (±1, 50% duty, odd): $a_k=\frac{2}{j\pi k}$ for odd $k$, 0 for even $k$. Sawtooth: $a_k\propto\frac{1}{k}$ for all $k\ne0$, with phase $\pm\frac\pi2$.</li>
+<li>Parseval: $\frac1T\int_T|x|^2=\sum_k|a_k|^2$.</li>
+</ul>
+<div class="box ex"><p><b>Find the phase in 1D</b> (HW11): write the signal as a constant minus a few impulses. A single impulse of size $-b$ at $n_0$ adds $-\frac bNe^{-j2\pi kn_0/N}$ to $a_k$ ($k\ne0$): angle $\pi-\frac{2\pi kn_0}{N}$, a straight line in $k$ with slope set by $n_0$. Two impulses $N/2$ apart cancel every odd $k$ (undefined phase).</p></div>
+<div class="box practice"><p><a href="../index.html#/problem/3631">3631 sinusoids from samples</a> · <a href="../index.html#/problem/3624">3624 sawtooth matching</a> · <a href="../index.html#/problem/3712">3712 phase in 1D</a></p></div>
+
+<!-- ================================================================ 3 -->
+<h2 id="ft"><span class="num">3</span>Fourier transforms: pairs and properties (L6–L7)</h2>
+<div class="grid2">
+<div class="box key">
+<p><b>CT pairs</b></p>
+<p>$\delta(t)\leftrightarrow1$, $\;1\leftrightarrow2\pi\delta(\omega)$</p>
+<p>$e^{j\omega_0t}\leftrightarrow2\pi\delta(\omega-\omega_0)$; $\cos\omega_0t\leftrightarrow\pi[\delta(\omega-\omega_0)+\delta(\omega+\omega_0)]$</p>
+<p>$e^{-at}u(t)\leftrightarrow\frac1{a+j\omega}$ ($a&gt;0$)</p>
+<p>pulse $1$ for $|t|&lt;T$ $\leftrightarrow\frac{2\sin\omega T}{\omega}$</p>
+<p>$\frac{\sin Wt}{\pi t}\leftrightarrow1$ for $|\omega|&lt;W$ (ideal lowpass)</p>
+<p>impulse train $\sum_m\delta(t-mT)\leftrightarrow\frac{2\pi}T\sum_k\delta\!\left(\omega-\frac{2\pi k}T\right)$</p>
+<p>periodic $x$ with coefficients $a_k$ $\leftrightarrow\sum_k2\pi a_k\delta(\omega-k\omega_0)$</p>
+</div>
+<div class="box key">
+<p><b>DT pairs</b></p>
+<p>$\delta[n]\leftrightarrow1$, $\;\delta[n-n_0]\leftrightarrow e^{-j\Omega n_0}$</p>
+<p>$a^nu[n]\leftrightarrow\frac1{1-ae^{-j\Omega}}$ ($|a|&lt;1$)</p>
+<p>pulse $1$ for $|n|\le W$ $\leftrightarrow\frac{\sin(\Omega(W+\frac12))}{\sin(\Omega/2)}$ (first zero at $\frac{2\pi}{2W+1}$)</p>
+<p>pulse $1$ for $0\le n&lt;W$ $\leftrightarrow e^{-j\Omega\frac{W-1}2}\frac{\sin(\Omega W/2)}{\sin(\Omega/2)}$</p>
+<p>$\frac{\sin\Omega_cn}{\pi n}\leftrightarrow$ ideal lowpass, cutoff $\Omega_c$ (periodic $2\pi$)</p>
+<p>$e^{j\Omega_0n}\leftrightarrow2\pi\sum_m\delta(\Omega-\Omega_0-2\pi m)$</p>
+<p>$\sum_ka^k\delta[n-Mk]\leftrightarrow\frac1{1-ae^{-jM\Omega}}$</p>
+</div>
+</div>
+<table>
+<tr><th>Property</th><th>CT</th><th>DT</th></tr>
+<tr><td>shift</td><td>$x(t-t_0)\leftrightarrow e^{-j\omega t_0}X(\omega)$</td><td>$x[n-n_0]\leftrightarrow e^{-j\Omega n_0}X(\Omega)$</td></tr>
+<tr><td>modulation</td><td>$e^{j\omega_0t}x(t)\leftrightarrow X(\omega-\omega_0)$</td><td>$e^{j\Omega_0n}x[n]\leftrightarrow X(\Omega-\Omega_0)$; $(-1)^nx[n]\leftrightarrow X(\Omega-\pi)$</td></tr>
+<tr><td>convolution</td><td>$x*h\leftrightarrow XH$</td><td>$x*h\leftrightarrow XH$</td></tr>
+<tr><td>multiplication</td><td>$xy\leftrightarrow\frac1{2\pi}(X*Y)(\omega)$</td><td>$xy\leftrightarrow\frac1{2\pi}\int_{2\pi}X(\theta)Y(\Omega-\theta)d\theta$</td></tr>
+<tr><td>scaling / expansion</td><td>$x(at)\leftrightarrow\frac1{|a|}X(\omega/a)$</td><td>insert $M-1$ zeros between samples: $X(M\Omega)$</td></tr>
+<tr><td>derivative / difference</td><td>$\frac{dx}{dt}\leftrightarrow j\omega X$</td><td>$x[n]-x[n-1]\leftrightarrow(1-e^{-j\Omega})X$</td></tr>
+<tr><td>accumulation</td><td>$\int x\leftrightarrow\frac{X}{j\omega}+\pi X(0)\delta(\omega)$</td><td>$\sum_{m\le n}x[m]\leftrightarrow\frac{X(\Omega)}{1-e^{-j\Omega}}+\dots$</td></tr>
+<tr><td>Parseval</td><td>$\int|x|^2dt=\frac1{2\pi}\int|X|^2d\omega$</td><td>$\sum|x|^2=\frac1{2\pi}\int_{2\pi}|X|^2d\Omega$</td></tr>
+<tr><td>value at 0</td><td>$X(0)=\int x\,dt$, $x(0)=\frac1{2\pi}\int X\,d\omega$</td><td>$X(0)=\sum x[n]$, $X(\pi)=\sum(-1)^nx[n]$</td></tr>
+</table>
+<p>Symmetry: real $x$ ⇒ $X(-\omega)=X^*(\omega)$; real and even ⇒ $X$ real and even; time reversal $x(-t)\leftrightarrow X(-\omega)$. Duality (CT): if $x(t)\leftrightarrow X(\omega)$ then $X(t)\leftrightarrow2\pi x(-\omega)$. Width in time × width in frequency is roughly constant.</p>
+<div class="box practice"><p><a href="../index.html#/problem/3603">3603 staircase DTFT and CTFT</a> · <a href="../index.html#/problem/3601">3601 frequency responses</a> · <a href="../index.html#/problem/3622">3622</a> · <a href="../index.html#/problem/3654">3654 scaling (review)</a></p></div>
+
+<!-- ================================================================ 4 -->
+<h2 id="samp"><span class="num">4</span>Sampling and aliasing (L4)</h2>
+<div class="box key">
+<p>Sampling $x[n]=x(nT)$ with $f_s=\frac1T$. In frequency, $\Omega=\omega T$, and the spectrum repeats:</p>
+$$X_d(\Omega)=\frac1T\sum_mX_c\!\left(\frac{\Omega-2\pi m}{T}\right).$$
+<p>No aliasing if $X_c(\omega)=0$ for $|\omega|\ge\frac\pi T$ (frequencies below $\frac{f_s}2$, the Nyquist rate). Ideal reconstruction: lowpass with cutoff $\frac\pi T$ and gain $T$ (sinc interpolation).</p>
+</div>
+<ul>
+<li>A CT frequency $f$ appears at $f-mf_s$, folded into $[-\frac{f_s}2,\frac{f_s}2]$. Example: $f_s=10$ kHz, $f=7$ kHz → appears at $3$ kHz (with the sign of the phase flipped).</li>
+<li>Harmonics above $\frac{f_s}2$ fold back to frequencies that are not harmonics: inharmonic artifacts in music, moiré and jagged edges in images.</li>
+<li><b>Anti-aliasing</b>: lowpass filter <i>before</i> sampling (or before downsampling an image). It cannot be fixed afterwards.</li>
+<li>Sampling a shifted sinc (F22 P2): the DT signal's frequency response comes from adding the shifted copies of the CT spectrum.</li>
+</ul>
+<div class="box practice"><p><a href="../index.html#/problem/3612">3612 sampling a shifted sinc</a> · the sampling and aliasing drills</p></div>
+
+<!-- ================================================================ 5 -->
+<h2 id="lti"><span class="num">5</span>Systems, convolution, frequency response (L8–L10)</h2>
+<div class="grid2">
+<div class="box key">
+<p><b>System properties</b>: linear (superposition), time-invariant (shift in → same shift out), causal (output depends on present and past inputs), memoryless (on the present input only), BIBO stable ($\sum|h[n]|&lt;\infty$ for LTI).</p>
+<p>Test linearity with $ax_1+bx_2$; test time invariance by shifting the input and comparing with the shifted output. Constant terms ($y=x+1$), products with $n$ ($y=nx[n]$), and $x[2n]$ break one of them.</p>
+</div>
+<div class="box key">
+<p><b>LTI systems</b>: $y=x*h$, $\;y[n]=\sum_mx[m]h[n-m]$ (flip and shift).</p>
+<p>Complex exponentials are eigenfunctions: $e^{j\Omega n}\to H(\Omega)e^{j\Omega n}$, so</p>
+<p>$\cos(\Omega_0n+\phi)\to|H(\Omega_0)|\cos(\Omega_0n+\phi+\angle H(\Omega_0))$.</p>
+<p>Cascade: $h_1*h_2$, $H_1H_2$. Parallel: $h_1+h_2$. Feedback $y=x+Gy$: $H=\frac{1}{1-G}$.</p>
+</div>
+</div>
+<ul>
+<li><b>Difference equations</b>: $\sum_ka_ky[n-k]=\sum_kb_kx[n-k]$ ⇒ $H(\Omega)=\frac{\sum b_ke^{-jk\Omega}}{\sum a_ke^{-jk\Omega}}$. Example (Sp25 P4): $g[n]=f[n]-\frac12g[n-3]$ ⇒ $H=\frac1{1+\frac12e^{-j3\Omega}}$, $h[n]=(-\frac12)^{n/3}$ for $n=0,3,6,\dots$; $|H|$ has period $\frac{2\pi}3$, between $\frac23$ and $2$.</li>
+<li><b>Echo</b> $h=\delta(t-T_1)+\epsilon\delta(t-T_2)$: $|H|=\sqrt{1+2\epsilon\cos\omega(T_2-T_1)+\epsilon^2}$ ripples between $1\pm\epsilon$ with period $\frac{2\pi}{T_2-T_1}$ in $\omega$; the phase averages $-\omega T_1$.</li>
+<li>Linear phase $e^{-j\Omega n_0}$ = a pure delay. Magnitude plots: evaluate at $\Omega=0$ ($\sum h$) and $\Omega=\pi$ ($\sum(-1)^nh$) first.</li>
+<li>First difference $\delta[n]-\delta[n-1]$: $H=2je^{-j\Omega/2}\sin\frac\Omega2$ (highpass). Moving average of length $L$: lowpass with zeros at multiples of $\frac{2\pi}L$.</li>
+<li>Ideal lowpass: $h[n]=\frac{\sin\Omega_cn}{\pi n}$, infinitely long, not causal. Truncating it causes ripples (Gibbs).</li>
+</ul>
+<div class="box practice"><p><a href="../index.html#/problem/3541">3541 mystery filter</a> · <a href="../index.html#/problem/3542">3542 cascade</a> · <a href="../index.html#/problem/3621">3621 convolutions</a> · <a href="../index.html#/problem/3622">3622</a> · <a href="../index.html#/problem/3634">3634 recurring delay</a> · <a href="../index.html#/problem/3702">3702 echo</a> · <a href="../index.html#/problem/3704">3704</a> · the systems drills (classification, difference equations, block diagrams)</p></div>
+
+<!-- ================================================================ 6 -->
+<h2 id="comm"><span class="num">6</span>Modulation and communication (L11)</h2>
+<ul>
+<li>$x(t)\cos\omega_ct\leftrightarrow\frac12X(\omega-\omega_c)+\frac12X(\omega+\omega_c)$: two half-height copies at $\pm\omega_c$.</li>
+<li><b>Synchronous demodulation</b>: multiply again by $\cos\omega_ct$: $\frac12x+\frac12x\cos2\omega_ct$; lowpass and gain 2. Phase error $\phi$ scales the output by $\cos\phi$ (0 at $\frac\pi2$); a frequency error $\Delta\omega$ gives $x(t)\cos(\Delta\omega\,t)$ (a beating amplitude).</li>
+<li><b>AM with carrier</b>: $(1+mx(t))\cos\omega_ct$ adds impulses at $\pm\omega_c$; an envelope detector works if $1+mx(t)&gt;0$. Costs power in the carrier.</li>
+<li><b>FDM</b>: put each message on its own carrier, spaced at least the message bandwidth apart (twice the one-sided bandwidth for double sideband).</li>
+<li>Multiplying by any periodic signal makes copies at every harmonic, weighted by its Fourier coefficients (review Q4: a pulse train through a filter, then a window: line spacing from the period, envelope from one pulse and the filter, line width from the window).</li>
+</ul>
+<div class="box practice"><p><a href="../index.html#/problem/3654">3654 scaling (review)</a> · the five communication drills (AM spectra, demodulation errors, FDM, AM with carrier, matching)</p></div>
+
+<!-- ================================================================ 7 -->
+<h2 id="dft"><span class="num">7</span>The DFT and circular convolution (L12–L13)</h2>
+<table>
+<tr><th>Signal (length $N$, indices mod $N$)</th><th>DFT (with $\frac1N$ analysis)</th></tr>
+<tr><td>$\delta[n]$</td><td>$\frac1N$ for all $k$</td></tr>
+<tr><td>$1$</td><td>$\delta[k]$</td></tr>
+<tr><td>$e^{j2\pi mn/N}$</td><td>$\delta[k-m]$; $\cos\frac{2\pi mn}N\to\frac12$ at $k=\pm m$</td></tr>
+<tr><td>$x[n-m]$ (circular shift)</td><td>$e^{-j2\pi km/N}X[k]$ (same magnitude)</td></tr>
+<tr><td>$e^{j2\pi mn/N}x[n]$; $(-1)^nx[n]$</td><td>$X[k-m]$; $X[k-\frac N2]$</td></tr>
+<tr><td>$x[-n]$</td><td>$X[-k]$; real $x$: $X^*[k]$</td></tr>
+<tr><td>$(x\circledast y)[n]=\sum_{m=0}^{N-1}x[m]y[(n-m)\bmod N]$</td><td>$N\,X[k]Y[k]$</td></tr>
+<tr><td>$x[n]y[n]$</td><td>$(X\circledast Y)[k]$</td></tr>
+<tr><td>Parseval</td><td>$\frac1N\sum_n|x[n]|^2=\sum_k|X[k]|^2$</td></tr>
+</table>
+<div class="grid2">
+<div class="box key">
+<p><b>Length changes</b></p>
+<ul>
+<li><b>Zero padding</b> to $M&gt;N$: $X_M[k]=\frac1MX(\frac{2\pi k}M)$: finer samples of the same DTFT; no new information, better plots.</li>
+<li><b>Two periods</b> (length $2N$, $g$ repeats $f$): $G[2k]=F[k]$, $G[\text{odd}]=0$.</li>
+<li><b>Insert zeros</b> ($g[2n]=f[n]$, length $2N$): $G[k]=\frac12F[k\bmod N]$: the spectrum repeats.</li>
+<li>A sinusoid that does not complete a whole number of periods in $N$ leaks into all bins (a sampled Dirichlet kernel). Windowing (Hann) reduces leakage.</li>
+</ul>
+</div>
+<div class="box key">
+<p><b>Circular versus linear convolution</b></p>
+<ul>
+<li>$x\circledast h$ = linear convolution with the periodic extension of $x$ = linear convolution aliased with period $N$: $\sum_m(x*h)[n+mN]$.</li>
+<li>Equal to linear convolution if $N\ge L_x+L_h-1$ (zero-pad both first).</li>
+<li>Sampling a DTFT at $N$ points aliases the time signal with period $N$ (HW10: $f_b=9\sum_lf_a[n-9l]$ when the synthesis sum has no $\frac1N$).</li>
+</ul>
+</div>
+</div>
+<div class="box practice"><p><a href="../index.html#/problem/3543">3543</a> · <a href="../index.html#/problem/3544">3544 related DFTs</a> · <a href="../index.html#/problem/3602">3602 DFT matching</a> · <a href="../index.html#/problem/3611">3611 F[3]</a> · <a href="../index.html#/problem/3614">3614 related DFTs</a> · <a href="../index.html#/problem/3623">3623 double DFTs</a> · <a href="../index.html#/problem/3632">3632 periodic extension</a> · <a href="../index.html#/problem/3703">3703</a> · the DFT drills (properties, windows, inverse DFT)</p></div>
+
+<!-- ================================================================ 8 -->
+<h2 id="stft"><span class="num">8</span>STFT, spectrograms, windows, overlap-add (L14)</h2>
+<p>The STFT takes DFTs of successive windows of length $N$, starting every $s$ samples (the step). A <b>spectrogram</b> shows the DFT magnitudes as columns: time across, frequency up.</p>
+<div class="box key">
+<p>Bin spacing (frequency resolution): $\Delta f=\frac{f_s}{N}$ Hz. Window duration (time resolution): $\frac N{f_s}$ s. Column spacing: $\frac s{f_s}$ s.</p>
+<p>A longer window: sharper frequency lines, but onsets smear in time. A shorter window: the reverse. You cannot have both.</p>
+</div>
+<table>
+<tr><th>Change</th><th>What the spectrogram shows</th></tr>
+<tr><td>$N$ larger</td><td>thinner horizontal lines (notes), blurrier time edges</td></tr>
+<tr><td>$N$ smaller</td><td>sharp onsets, thick frequency smears</td></tr>
+<tr><td>$s$ larger</td><td>fewer, wider columns (blockier in time); frequency detail unchanged</td></tr>
+<tr><td>$s$ smaller</td><td>more columns (smoother in time); frequency detail unchanged</td></tr>
+<tr><td>rectangular → Hann</td><td>lower sidelobes: less leakage between bins, cleaner background; slightly wider main lobe</td></tr>
+<tr><td>Hann → rectangular</td><td>more leakage: vertical smearing and a noisy floor around strong lines</td></tr>
+</table>
+<div class="box ex"><p><b>Choosing $N$</b> (lecture): $f_s=44{,}100$. Frequency errors ≤ 5 Hz means bin spacing ≤ 10 Hz: $N\ge4410$. Windows of at most $\frac18$ s: $N\le5512$. So $4410&lt;N&lt;5512$.</p></div>
+<h3>Windows (Gibbs)</h3>
+<p>Truncating in time multiplies by a window, which convolves the spectrum with the window's transform. Rectangular: DT sinc $\frac{\sin(\Omega N/2)}{\sin(\Omega/2)}$, narrow main lobe, large sidelobes (ripples). Triangular = rect * rect: sinc², smaller sidelobes. Hann $\sin^2\frac{\pi n}N$: smaller still.</p>
+<h3>Streaming filters: overlap-add</h3>
+<p>Filtering each length-$N$ block by zeroing DFT bins gives clicks (circular convolution, and no room for the filter's tail). <b>Overlap-add</b>: put only $s&lt;N$ new samples in each block, zero-pad to $N$, filter, and add the overlapping outputs. No artifact if the filter length $\le N-s+1$. To get a short $h[n]$ with fine frequency control: design $H_1$ on $N_f$ points, inverse-DFT, zero-pad $h_1$ to $N$, and (better) taper it with a Hann window to reduce ripple.</p>
+<div class="box practice"><p><a href="../index.html#/problem/3701">3701 spectrogram matching</a></p></div>
+
+<!-- ================================================================ 9 -->
+<h2 id="speech"><span class="num">9</span>Speech (L15)</h2>
+<ul>
+<li><b>Source–filter model</b>: the source is a pulse train from the vocal cords (voiced; period $T$, pitch 100–300 Hz) or noise (unvoiced: s, f, sh). The vocal tract (mouth, lips, nasal cavity) is a filter $H$. Speech = source * vocal-tract response; $Y=XH$.</li>
+<li>Voiced spectrum: harmonics spaced $\frac{2\pi}T$ (pitch), with an envelope $|H|$ whose peaks are the <b>formants</b> $F_1,F_2,F_3$ (resonances of the vocal tract).</li>
+<li>Vowels differ by formants (the filter), not by pitch: the same vowel at different pitches keeps its formant envelope. Pitch changes the line spacing; the vowel changes the envelope.</li>
+<li>In a spectrogram: horizontal striations = harmonics (narrow window), vertical striations = glottal pulses (short window), dark bands = formants, noisy patches = unvoiced sounds.</li>
+<li>Synthesis model: pulse train (period $N_p$) or noise → gain $G$ → vocal-tract filter $H(\Omega)$ → $s[n]$. Changing $N_p$ changes pitch; changing $H$ changes the vowel.</li>
+</ul>
+
+<!-- ================================================================ 10 -->
+<h2 id="fft"><span class="num">10</span>The FFT (L16)</h2>
+<div class="box key">
+<p>Direct DFT: $N^2$ multiplies. <b>Decimation in time</b>: split into even and odd samples. With $E[k]$, $O[k]$ the length-$\frac N2$ DFTs (each with its own $\frac{1}{N/2}$):</p>
+$$F[k]=\tfrac12\Big(E[k]+e^{-j2\pi k/N}O[k]\Big),\qquad F[k+\tfrac N2]=\tfrac12\Big(E[k]-e^{-j2\pi k/N}O[k]\Big),\quad 0\le k&lt;\tfrac N2.$$
+<p>$E$ and $O$ have period $\frac N2$ in $k$, and $e^{-j2\pi(k+N/2)/N}=-e^{-j2\pi k/N}$: one twiddle multiply serves two outputs (a "butterfly"). Recursing gives $\log_2N$ stages of $O(N)$ work: $O(N\log_2N)$.</p>
+</div>
+<ul>
+<li>Speed-up $\approx\frac{N}{\log_2N}$: about $100\times$ at $N=1024$, $5\times10^4$ at $N\approx10^6$. For 2D ($N\times N$ image): $2N$ 1D DFTs.</li>
+<li>Input order after full decimation is <b>bit-reversed</b> ($f[0],f[4],f[2],f[6],f[1],\dots$ for $N=8$).</li>
+<li>Inverse DFT with the same code: use $e^{+j\dots}$ and drop the $\frac12$ factors (or conjugate in and out and scale by $N$).</li>
+<li>Other radices: for $N$ divisible by 3, split into three interleaved blocks with twiddles $e^{-j2\pi k/N}$, $e^{-j4\pi k/N}$. Decimation in frequency splits the outputs instead.</li>
+<li>Precomputing the $N$ distinct kernel values speeds up a direct DFT by a constant factor only. Real input: $X[-k]=X^*[k]$ halves the work.</li>
+</ul>
+
+<!-- ================================================================ 11 -->
+<h2 id="twod"><span class="num">11</span>2D Fourier transforms (L17–L18)</h2>
+<div class="box key">
+$$F[k_r,k_c]=\frac1{RC}\sum_{r=0}^{R-1}\sum_{c=0}^{C-1}f[r,c]\,e^{-j2\pi\left(\frac{k_rr}R+\frac{k_cc}C\right)},\qquad f[r,c]=\sum_{k_r}\sum_{k_c}F[k_r,k_c]\,e^{j2\pi\left(\frac{k_rr}R+\frac{k_cc}C\right)}.$$
+<p><b>Separable computation</b>: take the DFT of every row, then of every column (either order). The basis functions $e^{j2\pi(k_rr/R+k_cc/C)}$ are plane waves: stripes perpendicular to the direction $(k_r,k_c)$, with $|k|$ cycles across the image.</p>
+</div>
+<table>
+<tr><th>Image</th><th>2D DFT</th></tr>
+<tr><td>$\delta[r,c]$</td><td>$\frac1{RC}$ everywhere</td></tr>
+<tr><td>constant 1</td><td>$\delta[k_r,k_c]$ (one dot at DC)</td></tr>
+<tr><td>a full horizontal line (one row of ones)</td><td>a full <b>vertical</b> line ($k_c=0$): perpendicular</td></tr>
+<tr><td>a full vertical line</td><td>a full horizontal line ($k_r=0$)</td></tr>
+<tr><td>separable $g[r]h[c]$</td><td>$G[k_r]H[k_c]$</td></tr>
+<tr><td>$\cos\left(2\pi\left(\frac{ar}R+\frac{bc}C\right)\right)$</td><td>$\frac12$ at $(a,b)$ and $(-a,-b)$</td></tr>
+<tr><td>$\cos\frac{2\pi ar}R\cos\frac{2\pi bc}C$</td><td>$\frac14$ at $(\pm a,\pm b)$ (four dots)</td></tr>
+<tr><td>a $W_r\times W_c$ rectangle</td><td>Dirichlet kernel in $k_r$ times Dirichlet in $k_c$: a cross-shaped blob, narrow where the rectangle is wide</td></tr>
+<tr><td>shift by $(r_0,c_0)$</td><td>$\times e^{-j2\pi(k_rr_0/R+k_cc_0/C)}$: same magnitude, linear phase ramp</td></tr>
+<tr><td>$\times(-1)^{r+c}$ (checkerboard)</td><td>shift by $(\frac R2,\frac C2)$: DC moves to the corners</td></tr>
+<tr><td>a shape repeated on a lattice with spacing $d$</td><td>(DFT of the shape) × a lattice of dots with spacing $\frac Nd$</td></tr>
+<tr><td>rotation by $\psi$</td><td>DFT rotated by $\psi$ (exact for the CTFT)</td></tr>
+</table>
+<div class="grid2">
+<div class="box">
+<p><b>Directionality</b>: horizontal structure (horizon, horizontal bars) → energy along the vertical $k_r$ axis. Straight edges make streaks perpendicular to the edge; parallel edges share one streak. A polygon with $m$ edge directions gives $2m$ streak directions (square: a cross; hexagon and triangle: 6; pentagon: 10; octagon: a cross plus an X).</p>
+</div>
+<div class="box">
+<p><b>Magnitude versus phase</b>: magnitudes look similar for many images; the <b>phase holds the structure</b> (edges need all components in phase). An image rebuilt with its own phase and another image's magnitude still looks like the first image. Hearing is much less sensitive to phase.</p>
+</div>
+</div>
+<div class="box ex">
+<p><b>Real and symmetric images</b> (HW11 "find the phase in 2D"): if $f[-r,-c]=f[r,c]$ (centered origin), $F$ is real, so every angle is 0 or $\pi$ (or undefined where $F=0$). A center value $-1$ with $+1$ neighbours left and right gives $F\propto-1+2\cos\frac{2\pi k_c}C$: constant down each column, positive near $k_c=0$, negative beyond $|k_c|=\frac C6$.</p>
+<p><b>Impulse at $(r_0,c_0)$</b>: a pure phase ramp $-2\pi(\frac{k_rr_0}R+\frac{k_cc_0}C)$; the ramp's direction is $(r_0,c_0)$ and its steepness grows with the distance. Two impulses symmetric about the origin: $2\cos(\cdot)$, real, bands of 0 and $\pi$.</p>
+</div>
+<p>Coordinates: with numpy-style $(r,c)$, $r$ increases downward. The DFT axes $(k_r,k_c)$ follow the same layout. Plots usually put DC at the center (fftshift).</p>
+<div class="box practice"><p><a href="../index.html#/problem/3605">3605 stripes</a> · <a href="../index.html#/problem/3613">3613 plaids</a> · <a href="../index.html#/problem/3625">3625 rectangle</a> · <a href="../index.html#/problem/3633">3633 impulse images</a> · <a href="../index.html#/problem/3636">3636 pluses and minuses</a> · <a href="../index.html#/problem/3652">3652</a> · <a href="../index.html#/problem/3653">3653 squares</a> · <a href="../index.html#/problem/3711">3711 basis functions</a> · <a href="../index.html#/problem/3713">3713</a> · <a href="../index.html#/problem/3714">3714 2D phases</a> · <a href="../index.html#/problem/3715">3715</a> · <a href="../index.html#/problem/3716">3716</a> · <a href="../index.html#/problem/3717">3717</a></p></div>
+
+<!-- ================================================================ 12 -->
+<h2 id="filt"><span class="num">12</span>2D convolution, image filtering, inverse filtering (L18–L19)</h2>
+<div class="box key">
+<p>$(h*f)[r,c]=\sum_m\sum_nh[m,n]\,f[r-m,c-n]$: flip in <b>both</b> directions and shift. Convolving with an impulse at $(r_0,c_0)$ shifts the image by $(r_0,c_0)$; any kernel made of impulses gives the same weighted sum of shifted copies.</p>
+<p><b>Circular</b> 2D convolution (what the DFT computes, $\frac1{RC}$ convention: DFT of $h\circledast f$ is $RC\,H F$) wraps the linear result vertically, horizontally, and diagonally back into an $R\times C$ image. Linear convolution of $R_1\times C_1$ and $R_2\times C_2$ is $(R_1+R_2-1)\times(C_1+C_2-1)$.</p>
+</div>
+<table>
+<tr><th>Kernel</th><th>Effect</th></tr>
+<tr><td>small positive blob (box, Gaussian)</td><td>blur (lowpass)</td></tr>
+<tr><td>$+1$ and $-1$ side by side</td><td>horizontal difference: shows vertical edges</td></tr>
+<tr><td>$+1$ above $-1$</td><td>vertical difference: shows horizontal edges</td></tr>
+<tr><td>center minus neighbours (Laplacian)</td><td>outlines of all edges</td></tr>
+<tr><td>a spike plus a negative Laplacian</td><td>sharpening</td></tr>
+<tr><td>two impulses far apart</td><td>two (overlapping, possibly wrapped) copies</td></tr>
+</table>
+<h3>Filtering in frequency</h3>
+<ul>
+<li><b>Ideal lowpass</b>: $H_L=1$ inside a circle $\sqrt{k_r^2+k_c^2}\le K$. The sharp edge in $H$ gives ringing (Gibbs ripples) around edges in the image. A <b>Hann</b> taper $H=\frac12+\frac12\cos\frac{\pi d}{D}$ for $d=\sqrt{k_r^2+k_c^2}\le D$ (0 beyond) removes the ripples but still blurs.</li>
+<li><b>Highpass</b>: $H_H=1-H_L$; in space $h_H=RC\,\delta-h_L$ (with the $\frac1{RC}$ convention). Shows edges; same ringing problem; use $1-H_{\text{Hann}}$.</li>
+<li><b>Multiplying</b> an image by stripes or a checkerboard shifts copies of its DFT (modulation); <b>convolving</b> with stripes keeps only the frequencies of the stripes (the product with their DFT dots).</li>
+<li><b>Downsampling</b> an image aliases (moiré, jagged edges, especially at sharp edges). Lowpass first (anti-aliasing), then downsample.</li>
+</ul>
+<h3>Inverse filtering (deconvolution)</h3>
+<div class="box key">
+<p>Blur $g=h*f$, so $G=RC\,HF$ (or $G=HF$ when $H$ is defined as the frequency response). The inverse filter $H_i=\frac1H$ recovers $F$ exactly in the ideal case.</p>
+<p><b>Problem</b>: where $|H|\approx0$, $\frac1H$ is huge and amplifies noise and rounding. Fixes:</p>
+<ul>
+<li>clip: use $\frac1H$, but limit its magnitude (for example to 4);</li>
+<li>a Wiener-style filter: $G_i=\dfrac1H\cdot\dfrac{|H|^2}{|H|^2+C}=\dfrac{H^*}{|H|^2+C}$, with a small constant $C$ (behaves like $\frac1H$ where $|H|$ is large, like $\frac{H^*}C\to0$ where it is small);</li>
+<li>window the image edges first: circular convolution treats the image as periodic, so a brightness jump between opposite edges causes artifacts.</li>
+</ul>
+</div>
+<div class="box practice"><p><a href="../index.html#/problem/3604">3604 2D circular convolution</a> · <a href="../index.html#/problem/3615">3615 highpass and lowpass</a> · <a href="../index.html#/problem/3626">3626 checkerboards</a> · <a href="../index.html#/problem/3635">3635 Tetra</a> · <a href="../index.html#/problem/3651">3651 “003” convolution</a></p></div>
+
+<!-- ================================================================ 13 -->
+<h2 id="match"><span class="num">13</span>Matching rules and practice map</h2>
+<div class="grid2">
+<div class="box key">
+<p><b>Matching a signal to its transform</b></p>
+<ol>
+<li><b>DC</b>: $X(0)$ or $F[0,0]$ = the sum (or average): is the mean zero?</li>
+<li><b>Symmetry</b>: real and even ⇒ real transform (angles 0 or $\pi$); odd ⇒ imaginary; a shift ⇒ linear phase, same magnitude.</li>
+<li><b>Width</b>: narrow in one domain ⇔ wide in the other; first zero of a length-$L$ pulse at $\frac{2\pi}L$ (or bin $\frac NL$).</li>
+<li><b>Periodicity</b>: period $P$ (or lattice spacing $d$) ⇔ lines (dots) spaced $\frac NP$ apart.</li>
+<li><b>Smoothness</b>: sharp edges ⇔ slow decay; smooth (blurred) shapes ⇔ energy only near DC.</li>
+<li><b>Direction</b> (2D): streaks perpendicular to edges; rotate the image, rotate the DFT.</li>
+<li><b>Sign patterns</b>: alternating samples $(-1)^n$ move energy to $\Omega=\pi$ / the corners.</li>
+</ol>
+</div>
+<div class="box">
+<p><b>Past finals (timed 3-hour exams on the course page)</b></p>
+<table>
+<tr><th>Final</th><th>Problems</th></tr>
+<tr><td>Spring 2022</td><td><a href="../index.html#/problem/3601">P1</a> <a href="../index.html#/problem/3602">P2</a> <a href="../index.html#/problem/3603">P3</a> <a href="../index.html#/problem/3604">P4</a> <a href="../index.html#/problem/3605">P5</a></td></tr>
+<tr><td>Fall 2022</td><td><a href="../index.html#/problem/3611">P1</a> <a href="../index.html#/problem/3612">P2</a> <a href="../index.html#/problem/3613">P3</a> <a href="../index.html#/problem/3614">P4</a> <a href="../index.html#/problem/3615">P5</a></td></tr>
+<tr><td>Fall 2023</td><td><a href="../index.html#/problem/3621">P1</a> <a href="../index.html#/problem/3622">P2</a> <a href="../index.html#/problem/3623">P3</a> <a href="../index.html#/problem/3624">P4</a> <a href="../index.html#/problem/3625">P5</a> <a href="../index.html#/problem/3626">P6</a></td></tr>
+<tr><td>Spring 2025</td><td><a href="../index.html#/problem/3631">P1</a> <a href="../index.html#/problem/3632">P2</a> <a href="../index.html#/problem/3633">P3</a> <a href="../index.html#/problem/3634">P4</a> <a href="../index.html#/problem/3635">P5</a> <a href="../index.html#/problem/3636">P6</a></td></tr>
+<tr><td>Review questions</td><td><a href="../index.html#/problem/3651">Q1</a> <a href="../index.html#/problem/3652">Q2</a> <a href="../index.html#/problem/3653">Q3</a> <a href="../index.html#/problem/3654">Q4</a></td></tr>
+<tr><td>Fall 2026 Quiz 2</td><td><a href="../index.html#/problem/3541">P1</a> <a href="../index.html#/problem/3542">P2</a> <a href="../index.html#/problem/3543">P3</a> <a href="../index.html#/problem/3544">P4</a></td></tr>
+</table>
+<p>Every final has a 2D DFT matching problem and a 2D convolution or filtering problem; most have a "related DFTs" problem (shift, flip, modulate, repeat, zero-insert) and a frequency-response problem.</p>
+</div>
+</div>
+<div class="box trap"><p>Watch the conventions: with the $\frac1N$ in the analysis equation, a unit impulse has DFT $\frac1N$, a constant 1 has DFT $\delta[k]$, and circular convolution multiplies DFTs <i>times $N$</i>. Problems that sample a DTFT directly (no $\frac1N$) change these factors; read the definition the problem gives.</p></div>
+<p class="small">Written for grindr from the Fall 2026 6.3000 lectures (L1–L19 handouts), homework 10–11, the review questions, and the past finals.</p>
+</div>
+</body>
+</html>

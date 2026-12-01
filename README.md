@@ -92,6 +92,12 @@ A course selector in the top bar switches between 6.3700 (probability), 6.191
   spectrograms are re-encoded images. HW11 had no posted solutions: its 11x11 phase-matching
   answers come from computing each DFT and matching every cell of every panel, and the other
   answers from computation or reasoning given in the solution. The list has a Homework source.
+- Study guides in `notes/` (index at `notes/index.html`): `6191-quiz3.html`, `6370-final.html`,
+  `6300-final.html`. Each has concepts, formulas (KaTeX), worked examples, traps, inline SVG
+  diagrams, and links to the matching practice problems. A course lists its guides in
+  `guides: [{ name, href }]` and the course page shows them as buttons. The pages share
+  `notes/notes.css` and `notes/notes.js` (follows the site's light/dark theme; prints cleanly).
+  The Pages workflow copies `notes/` into the site.
 - A short Quiz 2 formula sheet for 6.3700 (`formula-sheet-6.3700.html`, A4), linked from the
   6.3700 course page.
 - Timed practice exams (6.3700: Quiz 1, Quiz 2, Final; 6.191: Quiz 2) drawn at random across the
