@@ -54,7 +54,7 @@
     txt("(A2) Buying a nonexistent product: Possible or Not Possible", "Possible", "Possible / Not Possible"),
     part("(B) Initial value of the capacity semaphore", "500"),
     part("(B) How many times does QA wait before [[inspect_10()]]?", "10"),
-  ], "Write the semaphore code of part B on paper, then compare with the official solution.");
+  ], "Write the semaphore code of part B in the code editor and run its tests.");
   quiz(1705, "sp25", 5, 21, "MSI and MESI traces for two blocks", ["Cache Coherence", "MSI", "MESI"], [
     ...cohParts([["I0 P1 reads A", "P1: BusRd(A)", "S I I I"], ["I1 P2 reads B", "P2: BusRd(B)", "S I I S"], ["I2 P1 writes A", "P1: BusRdX(A)", "M I I S"], ["I3 P1 writes B", "P1: BusRdX(B)", "M M I I"],
       ["I4 P2 writes B", "P2: BusRdX(B); P1: BusWB(B)", "M I I M"], ["I5 P1 reads B", "P1: BusRd(B); P2: BusWB(B)", "M S I S"], ["I6 P2 reads A", "P2: BusRd(A); P1: BusWB(A)", "S S S S"]], "(A) MSI ", "P1:A P1:B P2:A P2:B"),
@@ -85,7 +85,7 @@
     txt("(A2) Final score 4 after ratings 2, 4, 1", "Possible", "Possible / Not Possible"),
     txt("(A3) Two baristas collide at the espresso machine", "Possible", "Possible / Not Possible"),
     part("(B) Initial value of the counter-slots semaphore", "12"), part("(B) Initial value of the drinks-ready semaphore", "0"),
-  ], "Write the semaphore code of part B on paper, then compare with the official solution.");
+  ], "Write the semaphore code of part B in the code editor and run its tests.");
   quiz(1714, "fa25", 4, 21, "Buggy MSI protocols: stale data and hit ratio", ["Cache Coherence", "MSI"], [
     ...cohParts([["I0 P1 writes A", "P1: BusRd(A)", "M I"], ["I1 P2 reads A", "P2: BusRd(A); P1: BusWB(A)", "S S"], ["I2 P2 writes A", "P2: BusRdX(A)", "I M"],
       ["I3 P1 writes A", "P1: BusRd(A); P2: BusWB(A)", "M S"], ["I4 P2 reads A", "none", "M S"], ["I5 P1 reads A", "none", "M S"]], "(A) ", "P1 P2"),
@@ -103,7 +103,7 @@
     txt("(D) Set 0: arrays", "A", "e.g. B, C or None"), txt("(D) Set 2: arrays", "B C", "e.g. B, C or None"),
     txt("(D) Sets with likely conflict misses", "2", "set numbers"),
     txt("(D) Pattern changes for (i_t, j_t, or both)", "i_t j_t", "e.g. j_t", ["both"]),
-  ], "Write the tiled loop of part B on paper.");
+  ], "Write the tiled loop of part B in the code editor and run its tests.");
 
   // ================================================================ Spring 2026
   quiz(1721, "sp26", 1, 17, "Two processes, a 2-entry TLB, and context switches", ["Virtual Memory", "TLB", "Context Switch"], [
@@ -129,12 +129,12 @@
     txt("(B) Expression for rd", "(inst >> 7) & 0x1F", "C expression", ["(inst >> 7) & 0x01F", "(inst >> 7) & 31", "(inst >> 7) & 0b11111"]),
     txt("(B) Expression for rs1", "(inst >> 15) & 0x1F", "C expression", ["(inst >> 15) & 0x01F", "(inst >> 15) & 31", "(inst >> 15) & 0b11111"]),
     txt("(B) New pc", "curProc->pc + 4", "C expression"),
-  ], "Fill in the full handler of parts B and C on paper.");
+  ], "Fill in the handler of parts B and C in the code editor and run its tests.");
   quiz(1724, "sp26", 4, 20, "Kernel Coaster: deadlock and a car/passenger protocol", ["Synchronization", "Semaphores", "Deadlock"], [
     txt("(A) What goes wrong", "deadlock", "one word"),
     txt("(B) Lines changed in safety_check_2", "1 2", "line numbers"),
     part("(C) Initial value of the platform semaphore", "1"), part("(C) How many times does a car signal can_board?", "4"),
-  ], "Write the coaster code of part C on paper.");
+  ], "Write the fix of part B and the coaster code of part C in the code editor and run their tests.");
   quiz(1725, "sp26", 5, 21, "MESI with delayed invalidations", ["Cache Coherence", "MESI", "Memory Consistency"], [
     ...cohParts([["I0 P1 reads A", "P1: BusRd(A)", "E I I I"], ["I1 P2 reads B", "P2: BusRd(B)", "E I I E"], ["I2 P2 writes A", "P2: BusRdX(A)", "I I M E"], ["I3 P1 reads A", "P1: BusRd(A); P2: BusWB(A)", "S I S E"],
       ["I4 P1 writes B", "P1: BusRdX(B)", "S M S I"], ["I5 P2 reads B", "P2: BusRd(B); P1: BusWB(B)", "S S S S"], ["I6 P1 reads A", "none", "S S S S"]], "(A) ", "P1:A P1:B P2:A P2:B"),
@@ -147,7 +147,7 @@
     yn("(B.i) Can M's cycles be reduced?", false), yn("(B.ii) Can V's cycles be reduced?", true),
     txt("(C) A.i: cycles for M", "8N", "in terms of N"), txt("(C) A.ii: cycles for M", "5N", "in terms of N"),
     txt("(C) Your version: cycles for M", "6N", "in terms of N"), txt("(C) Cycles for V (all versions)", "4N+2", "in terms of N"),
-  ], "Write the loop of part B.iii on paper.");
+  ], "Write the loop of part B.iii in the code editor; its tests count the cache cycles.");
 
   // ================================================================ Fall 2026 worksheets L16-L22
   const ws = (id, lec, n, title, topics, parts = [], note = "") => P.push({

@@ -26,7 +26,15 @@ jobs:
         with:
           node-version: 20
       - name: Check problem bank
-        run: node scripts/check.js && node scripts/check-sim.js && node scripts/check-drills.js && node scripts/check-drills-6191-q3.js && node scripts/check-drills-6370.js && node scripts/check-drills-6300.js && node scripts/check-real-6300.js
+        # The 6.3000 drill check is the slowest (about a minute); run it in parallel with the others.
+        run: |
+          node scripts/check-drills-6300.js > check-drills-6300.log 2>&1 &
+          SLOW=$!
+          FAST=0; SLOW_STATUS=0
+          { node scripts/check.js && node scripts/check-sim.js && node scripts/check-drills.js && node scripts/check-drills-6191-q3.js && node scripts/check-drills-6370.js && node scripts/check-real-6300.js && node scripts/check-code-6191.js; } || FAST=$?
+          wait $SLOW || SLOW_STATUS=$?
+          cat check-drills-6300.log
+          test $FAST -eq 0 && test $SLOW_STATUS -eq 0
       - name: Stage site files
         run: |
           mkdir _site

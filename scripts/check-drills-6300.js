@@ -202,13 +202,19 @@ run("s_diffeq", 300, (p) => {
     const [c1, d0, d1, d2] = p.parts.map(pv), h = sim([0, c1], [d0, d1, d2], 30);
     return h.every((v, n) => near(v, de.b * de.a ** n + (n === 1 ? de.d : 0), 1e-9)) ? null : "reverse coefficients";
   }
-  const h = sim(de.ac, de.bc, 2000), mags = Array.from({ length: 4096 }, (_, i) => Math.hypot(...DTFT(h, (2 * Math.PI * i) / 4096)));
+  // h decays geometrically (poles |a| <= 0.75). Cut it where it falls below 1e-17 of its peak: the dropped
+  // tail is far below the 1e-5 tolerance, and DTFTs over ~100 samples instead of 2000 are ~20x faster.
+  const hFull = sim(de.ac, de.bc, 2000), peak = Math.max(...hFull.map(Math.abs));
+  let L = hFull.length; while (L > 1 && Math.abs(hFull[L - 1]) < 1e-17 * peak) L--;
+  const h = hFull.slice(0, L);
+  let magsCache = null; // the 4096-point magnitude grid is only needed for the max/min/peaks parts
+  const magsOf = () => (magsCache ||= Array.from({ length: 4096 }, (_, i) => Math.hypot(...DTFT(h, (2 * Math.PI * i) / 4096))));
   for (const q of p.parts) {
     const [k, arg] = q._t, want = pv(q);
     let got;
-    if (k === "h") got = h[arg]; else if (k === "H") got = DTFT(h, arg)[0];
-    else if (k === "max") got = Math.max(...mags); else if (k === "min") got = Math.min(...mags);
-    else got = mags.filter((m, i) => m > mags[(i + 4095) % 4096] && m >= mags[(i + 1) % 4096]).length;
+    if (k === "h") got = hFull[arg]; else if (k === "H") got = DTFT(h, arg)[0];
+    else { const mags = magsOf(); if (k === "max") got = Math.max(...mags); else if (k === "min") got = Math.min(...mags);
+      else got = mags.filter((m, i) => m > mags[(i + 4095) % 4096] && m >= mags[(i + 1) % 4096]).length; }
     if (!near(got, want, 1e-5)) return `${k} ${arg}: numeric ${got}, answer ${want}`;
   }
 });
@@ -280,11 +286,14 @@ run("s_sinusoid", 300, (p) => {
 // ---- 5. communication systems and more DFT, checked independently
 const tp = (q) => (q.accept ? q.accept[0] : val(q.answer));
 // Amplitudes of cos/sin components of a real signal at frequency w over a common period T (numeric).
+// For a sum of harmonics of 2π/T, the midpoint sum over one full period with M points is exact for every
+// harmonic below M, so M only has to exceed the highest harmonic that appears in the product.
 const comp = (f, w, T, M) => { let c = 0, s = 0; for (let i = 0; i < M; i++) { const t = ((i + 0.5) * T) / M, v = f(t); c += v * Math.cos(w * t); s += v * Math.sin(w * t); } return w === 0 ? [c / M, 0] : [(2 * c) / M, (2 * s) / M]; };
 
 // 5a. Demodulation: multiply in time, keep components below the cutoff, compare amplitudes.
 run("s_demod", 120, (p) => {
-  const d = p._dm, a = p.parts.map(tp), T = 4 * Math.PI, M = 60000, x = (t) => d.A * Math.cos(d.wm * t), y = (t) => x(t) * Math.cos(d.wc * t);
+  // Frequencies are multiples of 0.5 rad/s (harmonics of 2π/T, T = 4π), at most 2·40 + 3 + 2.5 + 10 = 95.5: harmonic 191 < M.
+  const d = p._dm, a = p.parts.map(tp), T = 4 * Math.PI, M = 2048, x = (t) => d.A * Math.cos(d.wm * t), y = (t) => x(t) * Math.cos(d.wc * t);
   const lowSet = (z) => { const out = []; for (let m = 0; m * 0.5 < d.cut; m++) { const [c, s] = comp(z, m * 0.5, T, M); if (Math.hypot(c, s) > 1e-6) out.push([m * 0.5, d.G * c, d.G * s]); } return out; };
   const za = lowSet((t) => y(t) * Math.cos(d.wc * t + d.phi));
   if (za.length !== 1 || za[0][0] !== d.wm || !near(za[0][1], a[0], 1e-6) || Math.abs(za[0][2]) > 1e-6) return `part a ${JSON.stringify(za)}`;
@@ -313,8 +322,11 @@ run("s_fdm", 300, (p) => {
 
 // 5c. AM with carrier: minimum of x on a grid, Fourier coefficients, and powers by time averages.
 run("s_amcarrier", 200, (p) => {
-  const c = p._amc, a = p.parts.map(tp), x = (t) => c.a * Math.cos(c.w1 * t) + c.b * Math.cos(3 * c.w1 * t), T = 2 * Math.PI, M = 40000;
-  let mn = Infinity; for (let i = 0; i < 100000; i++) mn = Math.min(mn, x((i * T) / 100000));
+  // Integer frequencies: y reaches wc + 3·w1 <= 106, the test frequencies reach 2·wc = 200, and the
+  // power averages square y (harmonic 212); the largest product harmonic is 306 < M = 2048.
+  const c = p._amc, a = p.parts.map(tp), x = (t) => c.a * Math.cos(c.w1 * t) + c.b * Math.cos(3 * c.w1 * t), T = 2 * Math.PI, M = 2048;
+  // The minimum is at w1·t = π (t = T/2 or T/4), which lies on this grid (4000 is divisible by 4).
+  let mn = Infinity; for (let i = 0; i < 4000; i++) mn = Math.min(mn, x((i * T) / 4000));
   if (!near(-mn, a[0], 1e-6) || !near(Math.max(-mn, ...Array.from({ length: 1000 }, (_, i) => Math.abs(x((i * T) / 1000)))) / c.C, a[1], 1e-6)) return "C, m";
   const y = (t) => (x(t) + c.C) * Math.cos(c.wc * t);
   let n = 0; for (let w = 1; w < 2 * c.wc; w++) if (Math.hypot(...comp(y, w, T, M)) > 1e-6) n++;

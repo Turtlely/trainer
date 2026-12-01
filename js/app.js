@@ -481,6 +481,83 @@
   // A part with ordered: true keeps the token order (for example cache states "M I I S").
   const partToks = (s, ordered) => { const t = String(s).toLowerCase().replace(/can'?t tell/g, "canttell").match(/[a-z]*\d+|[a-z]+/g) || []; return (ordered ? t : t.sort()).join(","); };
 
+  // ---- code tasks: write C or semaphore code in the browser and run tests (js/code-6191.js)
+  const codeTasks = (p) => (window.CODE_6191 && window.CODE_6191[p.id] ? window.CODE_6191[p.id].tasks : null);
+  function codeBox(p) {
+    const tasks = codeTasks(p), r = rec(p.id);
+    if (!tasks) return "";
+    return `<div class="code-tasks">
+      <p class="muted small">Write the code below and press <b>Run tests</b> (or Ctrl+Enter). Your code runs on a C interpreter (32-bit ints and pointers, little-endian bytes, structs without padding). Semaphore code runs as threads under thousands of random interleavings. Your code is saved in this browser.</p>
+      ${tasks.map((t, i) => `<div class="code-task" data-task="${i}">
+        <div class="code-head"><b>${esc(t.title)}</b><span class="code-badge" id="codeBadge${i}">${r.codePass && r.codePass[t.id] ? "✓ all tests passed" : ""}</span></div>
+        ${t.note ? `<p class="muted small code-note">${inlineCode(t.note)}</p>` : ""}
+        <div class="code-editor"><pre class="code-lines" aria-hidden="true"></pre><textarea class="code-input" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" aria-label="Code for ${esc(t.title)}">${esc((r.code && r.code[t.id]) ?? t.template)}</textarea></div>
+        <div class="answer-actions"><button class="btn primary code-run">Run tests</button><button class="btn ghost code-reset">Reset to template</button><span class="spacer"></span><span class="muted small">${t.tests.length} test${t.tests.length > 1 ? "s" : ""}</span></div>
+        <div class="code-results"></div>
+      </div>`).join("")}
+    </div>`;
+  }
+  function wireCode(p, r, redraw) {
+    const tasks = codeTasks(p);
+    if (!tasks) return;
+    document.querySelectorAll(".code-task").forEach((box) => {
+      const i = +box.dataset.task, t = tasks[i];
+      const ta = $(".code-input", box), lines = $(".code-lines", box), out = $(".code-results", box);
+      let errLine = 0;
+      const drawLines = () => { const n = ta.value.split("\n").length; lines.innerHTML = Array.from({ length: n }, (_, k) => `<span class="${k + 1 === errLine ? "err" : ""}">${k + 1}</span>`).join("\n"); lines.scrollTop = ta.scrollTop; };
+      let timer = 0;
+      const persist = () => { clearTimeout(timer); timer = setTimeout(() => { r.code = r.code || {}; r.code[t.id] = ta.value; save(); }, 400); };
+      ta.addEventListener("input", (e) => {
+        // "}" typed at the start of an indented line: remove one indent level (also when text is inserted without a key event)
+        if (e.inputType === "insertText" && e.data === "}") {
+          const s = ta.selectionStart, v = ta.value, ls = v.lastIndexOf("\n", s - 1) + 1, before = v.slice(ls, s - 1);
+          if (/^\s+$/.test(before) && before.length >= 2) { ta.setRangeText(before.slice(2) + "}", ls, s, "end"); }
+        }
+        errLine = 0; drawLines(); persist();
+      });
+      ta.addEventListener("scroll", () => { lines.scrollTop = ta.scrollTop; });
+      ta.addEventListener("keydown", (e) => {
+        const v = ta.value, s = ta.selectionStart, en = ta.selectionEnd;
+        const put = (text, cursor) => { ta.setRangeText(text, s, en, "end"); if (cursor !== undefined) ta.selectionStart = ta.selectionEnd = cursor; ta.dispatchEvent(new Event("input")); };
+        if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); run(); return; }
+        if (e.key === "Tab" && !e.shiftKey && s === en) { e.preventDefault(); put("  "); return; }
+        if (e.key === "Enter" && !e.shiftKey) {
+          const lineStart = v.lastIndexOf("\n", s - 1) + 1, indent = v.slice(lineStart, s).match(/^\s*/)[0];
+          const extra = /[{(]\s*$/.test(v.slice(lineStart, s)) ? "  " : "";
+          e.preventDefault(); put("\n" + indent + extra); return;
+        }
+        if (e.key === "}" && s === en) {
+          const lineStart = v.lastIndexOf("\n", s - 1) + 1, before = v.slice(lineStart, s);
+          if (/^\s+$/.test(before) && before.length >= 2) { e.preventDefault(); ta.setRangeText(before.slice(2) + "}", lineStart, s, "end"); ta.dispatchEvent(new Event("input")); }
+        }
+      });
+      drawLines();
+      $(".code-reset", box).onclick = () => { if (ta.value !== t.template && !confirm("Replace your code with the original template?")) return; ta.value = t.template; ta.dispatchEvent(new Event("input")); out.innerHTML = ""; };
+      const run = () => {
+        out.innerHTML = `<p class="muted small">Running ${t.tests.length} test${t.tests.length > 1 ? "s" : ""}…</p>`;
+        setTimeout(() => {
+          const t0 = performance.now();
+          let res;
+          try { res = window.CodeTasks.runTask(p.id, i, ta.value); }
+          catch (err) { res = [{ name: "Run", ok: false, msg: `Internal error: ${err.message}` }]; }
+          const ms = Math.round(performance.now() - t0), passed = res.filter((x) => x.ok).length, all = passed === res.length;
+          const ln = res.map((x) => /line (\d+):/.exec(x.msg)).find(Boolean);
+          errLine = ln ? +ln[1] : 0; drawLines();
+          out.innerHTML = `<div class="code-sum ${all ? "ok" : "bad"}">${all ? "✓" : "✗"} ${passed} of ${res.length} test${res.length > 1 ? "s" : ""} passed <span class="muted small">(${ms} ms)</span></div>
+            <ul class="code-list">${res.map((x) => `<li class="${x.ok ? "ok" : "bad"}"><span class="mk">${x.ok ? "✓" : "✗"}</span><span><b>${esc(x.name)}</b>${x.ok ? "" : `<br><span class="msg">${esc(x.msg)}</span>`}</span></li>`).join("")}</ul>`;
+          r.code = r.code || {}; r.code[t.id] = ta.value;
+          r.codePass = r.codePass || {}; r.codePass[t.id] = all;
+          $(`#codeBadge${i}`).textContent = all ? "✓ all tests passed" : "";
+          r.submissions.unshift({ t: Date.now(), input: `Code ${t.id.toUpperCase()}: ${passed}/${res.length} tests passed`, result: all ? "correct" : "wrong", code: true });
+          if (all && tasks.every((x) => r.codePass[x.id]) && statusOf(p.id) !== "solved") markSolved(r);
+          else if (!all && statusOf(p.id) !== "solved") r.status = "attempted";
+          save(); redraw();
+        }, 20);
+      };
+      $(".code-run", box).onclick = run;
+    });
+  }
+
   function realAnswerBox(p) {
     const r = rec(p.id);
     const rows = p.parts.map((q, i) => `
@@ -490,11 +567,12 @@
           placeholder="${partDone(r, i) ? "Correct ✓" : q.accept ? q.hint || "text" : q.tol === 0 ? "exact" : "number or fraction"}" />
         <span class="part-mark">${partDone(r, i) ? "✓" : ""}</span>
       </div>`).join("");
-    return `<div class="answer-box">
+    return `${codeBox(p)}<div class="answer-box">
       ${p.parts.length ? `<label>Graded parts. Work on paper first, then enter each value.</label>
         <div class="parts">${rows}</div>` : ""}
       <p class="muted self-note">${p.parts.length
         ? "Diagrams, code, and tables are self-checked: compare them with the official solution."
+        : codeTasks(p) ? "The code above is graded by its tests; the problem is marked solved when all of them pass. Other parts are self-checked against the official solution."
         : "This problem has no single-number parts. Work it on paper, compare with the official solution, then mark it solved."}</p>
       <div class="answer-actions">
         ${p.parts.length ? `<button class="btn primary" id="submit">Check answers</button>` : ""}
@@ -699,6 +777,7 @@
     drawMark();
 
     if (p.real) wireParts(p, r, () => { drawSubs(); drawMark(); drawTab(tab); });
+    if (p.real) wireCode(p, r, () => { drawSubs(); drawMark(); });
     else wireAnswer();
 
     function wireAnswer() {

@@ -40,6 +40,15 @@ A course selector in the top bar switches between 6.3700 (probability), 6.191
   sizes, MSI/MESI traces, races and semaphore orders, segmentation and exceptions, and loop cache
   misses. `scripts/check-drills-6191-q3.js` recomputes them with separate code and checks the
   coherence model against the official Quiz 3 tables.
+- In-browser code with tests for 6.191 Quiz 3 problems that ask for code (1751, 1752, 1753, 1723,
+  1704, 1713, 1724, 1715, 1726, 1786, 1788): an editor on the problem page (auto-indent, Ctrl+Enter
+  runs, code saved per problem) and a "Run tests" button. `js/cinterp.js` is a small C interpreter
+  (ints, pointers, arrays, packed structs, typedef, #define, casts; byte-addressed little-endian
+  memory, MMIO hooks, an access trace) with a thread mode for semaphore code (`semaphore s = K;`,
+  `wait`/`signal`, `thread Name { ... }`, `wait(s) x 10;`) run under random interleavings.
+  `js/code-6191.js` holds each problem's template, hidden setup, and tests (correct values, ready-bit
+  polling, little-endian bytes, deadlock, lost updates, capacity limits, cache misses and cycles).
+  `scripts/check-code-6191.js` checks that the official solutions pass and that common mistakes fail.
 - 6.191 generated drills (the Drills tab). Each drill makes a new problem from a random seed, and
   the link keeps the seed. There are 13 types: pipeline diagrams for a loop (a past-quiz loop or a
   randomly generated one; fill in the grid and the bypass row, under random bypass paths, branch
