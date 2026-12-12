@@ -27,6 +27,8 @@ require(path.join(root, "figs-6300-review.js"));
 require(path.join(root, "problems-6300-final.js"));
 require(path.join(root, "figs-6300-hw.js"));
 require(path.join(root, "problems-6300-hw.js"));
+require(path.join(root, "figs-6300-rec.js"));
+require(path.join(root, "problems-6300-late.js"));
 require(path.join(root, "problems-6370-real.js"));
 globalThis.PROBLEMS.forEach((p) => { if (p.lec !== undefined) presetLec.set(p.id, p.lec); });
 require(path.join(root, "course.js"));

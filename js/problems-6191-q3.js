@@ -48,7 +48,7 @@
     part("(C) Cycle in which [[csrw]] enters IF again", "207"),
     txt("(D) The one instruction to add", "addi a2, a2, 4", "an instruction"),
     txt("(E) How many times is the handler called?", "Twice", "infinite / once / twice / ...", ["2", "two"]),
-  ], "Fill in the pipeline diagrams on paper. The boxes grade the key cycles and parts D and E.");
+  ], "Fill in the pipeline diagrams on paper. The boxes grade the key cycles and parts D and E. You can also write the fix of part D in the code editor and run it on a RISC-V simulator.");
   quiz(1704, "sp25", 4, 20, "E-commerce synchronization with a QA thread", ["Synchronization", "Semaphores"], [
     txt("(A1) Exceeding 500 products: Possible or Not Possible", "Possible", "Possible / Not Possible"),
     txt("(A2) Buying a nonexistent product: Possible or Not Possible", "Possible", "Possible / Not Possible"),
@@ -227,7 +227,7 @@
     part("(A) MSI BusRdX", "4"), part("(A) MESI BusRdX", "0"), part("(B) MSI BusRd", "4")]);
   ws(1783, 21, 3, "Census counting on four cores (Fall 2023 quiz)", ["Cache Coherence", "Synchronization"], [
     part("(A.iii) MSI BusRdX", "4"), part("(A.iii) MESI BusRdX", "0"), part("(B.ii) MSI BusWB", "3"), part("(B.ii) MESI BusRdX", "3")]);
-  ws(1784, 21, 4, "Semaphores from an atomic swap", ["Synchronization", "Atomic Instructions"]);
+  ws(1784, 21, 4, "Semaphores from an atomic swap", ["Synchronization", "Atomic Instructions"], [], "Write Wait and Signal in RISC-V assembly in the code editor. The tests run them on several simulated cores at the same time.");
   ws(1785, 21, 5, "Bus and ring capacity", ["Cache Coherence", "Interconnect"], [part("(A) Cores", "10"), part("(B) Cores", "20")]);
   ws(1786, 22, 1, "Loop reordering for locality", ["Data Locality", "Loop Order"]);
   ws(1787, 22, 2, "Loop order and cache misses", ["Data Locality", "Caches"], [part("(A) Misses", "1024"), part("(B) Misses", "256"), part("(C) Misses", "8448")]);

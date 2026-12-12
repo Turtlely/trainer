@@ -248,6 +248,7 @@ textarea.notes:focus { border-color: var(--accent); }
 /* official problems: graded parts and page images */
 .parts { display: flex; flex-direction: column; gap: 8px; max-height: 52vh; overflow: auto; padding-right: 4px; }
 .part-row { display: grid; grid-template-columns: minmax(0, 1fr) 128px 18px; gap: 8px; align-items: center; }
+.part-row.wide { grid-template-columns: minmax(0, 1fr) minmax(128px, 280px) 18px; }
 .part-row label { font-size: 13px; color: var(--text-2); }
 .part-row .answer-input { padding: 6px 8px; font-size: 14px; }
 .part-row.ok label, .part-row.ok .part-mark { color: var(--ok); }
@@ -257,7 +258,11 @@ textarea.notes:focus { border-color: var(--accent); }
 .src-pill.src-quiz { color: var(--hard); }
 .src-pill.src-worksheet { color: var(--accent); }
 .src-pill.src-homework { color: var(--medium); }
-.src-pill.src-homework { color: var(--medium, var(--accent)); }
+.src-pill.src-recitation { color: var(--easy); }
+.src-pill.src-lecture { color: #7aa7ff; }
+/* raster figures cropped from course slides keep their white paper background in both themes */
+.fig.paper { background: #fff; border-radius: 6px; padding: 4px; }
+.fig.pix image { image-rendering: pixelated; }
 .title .src-pill { font-size: 11px; margin-left: 4px; }
 .part-key { border-collapse: collapse; margin-bottom: 14px; font-size: 13px; width: 100%; }
 .part-key td { padding: 4px 8px; border-bottom: 1px solid var(--border); }

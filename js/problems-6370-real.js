@@ -1,8 +1,9 @@
 // 6.3700 Fall 2026 course materials from Canvas: the Fall 2026 Quiz 2 (with official solutions), the
 // Quiz 2 review problems, problem sets, recitations, and the past finals posted as practice.
-// Text is transcribed. Answers with symbols are checked at stated parameter values. Where no official
-// solution was posted (PS8, PS9, the Fall 2023 and Fall 2024 finals), the answers were worked out here and
-// checked by simulation or exact computation (scratchpad check370.py); the source pill says so.
+// Text is transcribed. Answers with symbols are checked at stated parameter values. The Fall 2023 and
+// Fall 2024 final keys were worked out here first and then compared with the official solutions
+// (posted Dec 11): all parts match. Where a recitation solution only cites the textbook, the answers
+// were worked out here and checked by simulation or exact computation; the source pill says so.
 // `lec` uses the Fall 2026 lecture numbers. Load after fig.js and before course.js.
 (function (root) {
   const t = String.raw;
@@ -14,15 +15,21 @@
     q2: ["quiz", "Fall 2026 Quiz 2", "Quiz 2 P"],
     rev: ["worksheet", "Fall 2026 Quiz 2 review", "Quiz 2 review P"],
     ps7: ["homework", "Fall 2026 Problem Set 7", "PS7 P"],
-    ps8: ["homework", "Fall 2026 Problem Set 8 (answers worked out here; solutions not posted yet)", "PS8 P"],
-    ps9: ["homework", "Fall 2026 Problem Set 9 (answers worked out here; solutions not posted yet)", "PS9 P"],
+    ps8: ["homework", "Fall 2026 Problem Set 8", "PS8 P"],
+    ps9: ["homework", "Fall 2026 Problem Set 9", "PS9 P"],
     r14: ["worksheet", "Fall 2026 Recitation 14 (answers worked out here; the posted solutions point to the textbook)", "Rec 14 P"],
     r15: ["worksheet", "Fall 2026 Recitation 15", "Rec 15 P"],
     r16: ["worksheet", "Fall 2026 Recitation 16 (answers worked out here; the posted solutions point to the textbook)", "Rec 16 P"],
     r17: ["worksheet", "Fall 2026 Recitation 17", "Rec 17 P"],
     r18: ["worksheet", "Fall 2026 Recitation 18", "Rec 18 P"],
-    f23: ["quiz", "Fall 2023 Final (practice; answers worked out here)", "Fall 2023 Final P"],
-    f24: ["quiz", "Fall 2024 Final (practice; answers worked out here)", "Fall 2024 Final P"],
+    r19: ["worksheet", "Fall 2026 Recitation 19+20", "Rec 19+20 P"],
+    r21: ["worksheet", "Fall 2026 Recitation 21 (the posted solutions point to the textbook)", "Rec 21 P"],
+    r22: ["worksheet", "Fall 2026 Recitation 22 (the posted solutions point to the textbook)", "Rec 22 P"],
+    r23: ["worksheet", "Fall 2026 Recitation 23 (P3: the posted solution points to the textbook)", "Rec 23 P"],
+    ps10: ["homework", "Fall 2026 Problem Set 10 (never due)", "PS10 P"],
+    l20: ["lecture", "Fall 2026 Lecture 20 example", "L20 "],
+    f23: ["quiz", "Fall 2023 Final (practice; official solutions)", "Fall 2023 Final P"],
+    f24: ["quiz", "Fall 2024 Final (practice; official solutions)", "Fall 2024 Final P"],
   };
   const yn = (q, a) => tpart(q, a, "yes or no", a === "yes" ? ["y", "true"] : ["n", "false"]);
   const add = (id, src, n, lec, title, topics, statement, solution, parts, extra = {}) => {
@@ -519,9 +526,9 @@ Another view: the first event is at mean $\frac1{\lambda+\mu}$; with probability
     t`$A\to S$ w.p. 0.1 and $S\to A$ w.p. 0.4. Balance: $0.1\pi_A=0.4\pi_S$, so **$\pi_A=\frac{0.4}{0.5}=0.8$**.`,
     [part("Fraction attended", "0.8")], { diff: "Easy" });
   add(4234, "ps9", 4, 19, "Parking gate replacement frequency", ["Markov Chains", "Steady State", "Renewal"],
-    t`Each day a car crashes the gate w.p. $p$ (then a new gate goes in). A gate that has survived $m$ days is replaced for maintenance. What is the steady-state frequency of gate replacements?`,
-    t`Track the gate's age $1,\dots,m$. Each day: age $i\to1$ w.p. $p$ (crash), $i\to i+1$ w.p. $1-p$, and $m\to1$ always. The expected life is $\sum_{i=1}^m(1-p)^{i-1}=\frac{1-(1-p)^m}p$ days, so replacements happen at rate **$\frac{p}{1-(1-p)^m}$** per day ($=\pi_1$).`,
-    [part("$p=0.1$, $m=5$", "0.1/(1-0.9^5)")], { diff: "Medium" });
+    t`Each day a car crashes the gate w.p. $p$ (then a new gate goes in). A gate that has survived for **more than** $m$ days must be replaced as periodic maintenance. What is the steady-state expected frequency of gate replacements?`,
+    t`Let the state be the number of days the current gate has survived, $0,1,\dots,m$. Each day: $i\to0$ w.p. $p$ (crash), $i\to i+1$ w.p. $1-p$, and $m\to0$ always (it has now survived more than $m$ days). Balance: $\pi_i=(1-p)^i\pi_0$, and normalization gives $\pi_0\frac{1-(1-p)^{m+1}}{p}=1$. A replacement happens on each visit to state 0, so the frequency is **$\pi_0=\frac{p}{1-(1-p)^{m+1}}$** per day.`,
+    [part("$p=0.1$, $m=5$", "0.1/(1-0.9^6)")], { diff: "Medium" });
   add(4235, "ps9", 5, 19, "Mr. Mean Variance and the door of Building 59", ["Markov Chains", "Steady State", "First Passage"],
     t`Each hour: if the door is unlocked he locks it w.p. 0.3; if locked he unlocks it w.p. 0.8.
 
@@ -565,7 +572,7 @@ Another view: the first event is at mean $\frac1{\lambda+\mu}$; with probability
     t`After visiting $k$ nodes (an interval), the walk is at one end. The next new node is the first exit from the interval: a gambler's ruin from 1 on $\{0,\dots,k+1\}$, with duration $1\cdot k=k$. Sum: $\sum_{k=1}^{n-1}k=$ **$\frac{n(n-1)}2$**.`,
     [part("$n=10$", "45")], { diff: "Medium" });
 
-  // ================================================================ Fall 2023 final (answers worked out here)
+  // ================================================================ Fall 2023 final (keys match the official solutions)
   add(4301, "f23", 1, 14, "Two sequences: same convergence in probability, different means", ["Limit Theorems", "Convergence in Probability"],
     t`$X_n=1$ w.p. $\frac1n$ and 0 otherwise. $Y_n=n$ w.p. $\frac1n$ and 0 otherwise.
 
@@ -624,11 +631,11 @@ Another view: the first event is at mean $\frac1{\lambda+\mu}$; with probability
 
 **(c)** $E[N_A]=E[N_B]=E[N]$. $\operatorname{Var}(N_A)=\frac{E[N]}2+\operatorname{Var}(N)$ and $\operatorname{Var}(N_B)=E[N]+\operatorname{Var}(N)$.
 
-**(d)** **Yes**: $F_A=\frac12+\frac{\operatorname{Var}(N)}{E[N]}$ and $F_B=1+\frac{\operatorname{Var}(N)}{E[N]}$ always differ by $\frac12$. Daily counts give i.i.d. samples of $N_A$ or $N_B$; by the WLLN their sample mean and sample variance converge, so the estimated Fano factor converges to the true one and the error probability goes to 0.`,
+**(d)** **Yes**: $F_A=\frac12+\frac{\operatorname{Var}(N)}{E[N]}$ and $F_B=1+\frac{\operatorname{Var}(N)}{E[N]}$ always differ by $\frac12$. (The posted solution writes the ratio upside down, $\frac{E[N]}{\operatorname{var}(N)}$; total variance gives $\frac{\operatorname{Var}(N)}{E[N]}$.) Daily counts give i.i.d. samples of $N_A$ or $N_B$; by the WLLN their sample mean and sample variance converge, so the estimated Fano factor converges to the true one and the error probability goes to 0.`,
     [part("(a) $p_{A_i}(1)$", "1/2"), part("(a) $\\operatorname{Var}(N_A)$, $n=10$", "5"), part("(a) $F$", "1/2"), part("(b) $\\operatorname{Var}(N_B)$, $n=10$", "10"), part("(b) $F$", "1"),
       part("(c) $\\operatorname{Var}(N_A)$, $E[N]=10$, $\\operatorname{Var}(N)=4$", "9"), part("(c) $\\operatorname{Var}(N_B)$, same", "14"), yn("(d) Can $F$ decide?", "yes")]);
 
-  // ================================================================ Fall 2024 final (answers worked out here)
+  // ================================================================ Fall 2024 final (keys match the official solutions)
   add(4311, "f24", 1, 13, "A mailman's two days of deliveries", ["Iterated Expectations", "Total Variance", "Covariance", "Binomial Distribution"],
     t`Each package is delivered w.p. $p$, independently. Day 1: $N_1=4$ attempts and $W_1$ successes. Day 2: $N_2=N_1-W_1+2$ attempts and $W_2$ successes.
 
@@ -641,7 +648,7 @@ Enter values for $p=\frac12$.`,
 
 **(c)** $\operatorname{Var}(W_2)=E[N_2]p(1-p)+p^2\operatorname{Var}(N_2)=p(1-p)(6-4p+4p^2)$ (= $\frac54$).
 
-**(d)** $\operatorname{Cov}(W_1,W_2)=\operatorname{Cov}(W_1,p(6-W_1))=-p\operatorname{Var}(W_1)=$ **$-4p^2(1-p)$** (= $-\frac12$).`,
+**(d)** $\operatorname{Cov}(W_1,W_2)=\operatorname{Cov}(W_1,p(6-W_1))=-p\operatorname{Var}(W_1)=$ **$-4p^2(1-p)$** (= $-\frac12$). The posted solution gets $E[W_1W_2]=20p^2-12p^3$ and $E[W_1]E[W_2]=24p^2-16p^3$ but drops the minus sign in the last line. The sign is negative: more deliveries on day 1 leave fewer attempts on day 2.`,
     [part("(a) $P(N_2=4)$", "3/8"), part("(a) $P(N_2=2)$", "1/16"), part("(b) $E[S]$", "4"), part("(c) $\\operatorname{Var}(W_2)$", "5/4"), part("(d) $\\operatorname{Cov}(W_1,W_2)$", "-1/2")], { diff: "Medium" });
   add(4312, "f24", 2, 22, "Random versus non-random unknowns: plugging the ML estimate into LMS", ["Classical Inference", "Bayesian Inference", "Normal Distribution"],
     t`$Y=\theta+X+W$ with unknown constant $\theta$, $X\sim N(0,\sigma_X^2)$, $W\sim N(0,\sigma_W^2)$ independent.
@@ -699,6 +706,205 @@ With the correct chain and $p=\frac12$: $\pi_0=\frac{\pi_2}2$, $\pi_1=\pi_2$, so
 
 **(e)** $r_n=\frac{(n(n+1)/2)^2}{n(n+1)(2n+1)/6}=\frac{3n(n+1)}{2(2n+1)}\to\infty$, so **yes**.`,
     [part("(a) limit", "0"), yn("(c) $S_n\\to0$?", "no"), part("(c) limit of the lower bound", "0.0793", { tol: 0.01 }), part("(e) $r_3$", "18/7"), yn("(e) $S_n\\to0$?", "yes")]);
+
+  // ---------------------------------------------------------------- Markov chains III (L20)
+  F.def("r19-robot", `<svg class="fig" viewBox="0 0 420 175" width="420" role="img">
+    <defs><marker id="r19a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" class="fill"/></marker></defs>
+    <circle cx="70" cy="80" r="22" class="ln"/><text x="64" y="86">L</text><circle cx="170" cy="80" r="22" class="ln"/><text x="164" y="86">B</text>
+    <circle cx="270" cy="80" r="22" class="ln"/><text x="264" y="86">A</text><circle cx="370" cy="80" r="22" class="ln"/><text x="364" y="86">R</text>
+    <path d="M148,80L94,80" class="ln" marker-end="url(#r19a)"/><text x="112" y="74">5/8</text>
+    <path d="M190,70Q220,52 250,70" class="ln" marker-end="url(#r19a)"/><text x="210" y="52">1/4</text>
+    <path d="M250,90Q220,108 190,90" class="ln" marker-end="url(#r19a)"/><text x="210" y="120">1/3</text>
+    <path d="M292,80L346,80" class="ln" marker-end="url(#r19a)"/><text x="308" y="74">1/6</text>
+    <path d="M178,102Q265,185 352,96" class="ln" marker-end="url(#r19a)"/><text x="258" y="168">1/8</text>
+    <path d="M258,60Q270,20 284,60" class="ln" marker-end="url(#r19a)"/><text x="262" y="22">1/2</text>
+    <path d="M58,60Q70,20 84,60" class="ln" marker-end="url(#r19a)"/><text x="66" y="22">1</text>
+    <path d="M358,60Q370,20 384,60" class="ln" marker-end="url(#r19a)"/><text x="366" y="22">1</text></svg>`);
+
+  add(4151, "r19", 1, 20, "The absent-minded professor's two umbrellas", ["Markov Chains", "Steady State"],
+    t`A professor has two umbrellas that she uses when commuting from home to office and back. If it rains and an umbrella is available where she is, she takes it. If it is not raining, she always forgets to take an umbrella. It rains with probability $p$ on each commute, independently. What is the steady-state probability that she gets drenched during a commute? (Textbook Example 7.6.)`,
+    t`Let the state be the number of umbrellas at her current location: 0, 1, or 2. From 0 she moves to a place with 2 umbrellas (prob. 1). From 2: the other place has 0 umbrellas; if it rains she carries one there, so $2\to1$ w.p. $p$ and $2\to0$ w.p. $1-p$. From 1: $1\to2$ w.p. $p$ (she carries it), $1\to1$ w.p. $1-p$.
+
+Balance: $\pi_0=(1-p)\pi_2$, $\pi_2=\pi_0+p\pi_1$, so $\pi_1=\pi_2$. Normalizing gives $\pi_0=\frac{1-p}{3-p}$, $\pi_1=\pi_2=\frac1{3-p}$.
+
+She is drenched when she has no umbrella and it rains: **$P=p\,\pi_0=\frac{p(1-p)}{3-p}$**. For $p=0.2$: $\frac{0.16}{2.8}=\frac2{35}$.`,
+    [part("$\\pi_0$ for $p=0.2$", "0.8/2.8"), part("$P(\\text{drenched})$ for $p=0.2$", "2/35")], { diff: "Medium" });
+
+  add(4152, "r19", 2, 20, "A packet buffer of capacity m: birth–death steady state", ["Markov Chains", "Steady State", "Birth-Death"],
+    t`Packets arrive at a network node, are stored in a buffer, and are then sent. The buffer holds at most $m$ packets; when it is full, new packets are discarded. In each small time period exactly one of these occurs:
+
+- one new packet arrives, with probability $b>0$;
+- one stored packet finishes transmission, with probability $d>0$ if there is at least one packet, and 0 otherwise;
+- nothing changes, with probability $1-b-d$ if there is at least one packet, and $1-b$ otherwise.
+
+Find the steady-state probabilities of the number of packets. Then evaluate them for $b=0.1$, $d=0.2$, $m=3$. (Textbook Example 7.9.)`,
+    t`This is a birth–death chain on $0,\dots,m$. The local balance equations across each cut give $\pi_ib=\pi_{i+1}d$, so $\pi_i=\rho^i\pi_0$ with $\rho=b/d$. Normalization:
+$$\pi_0=\frac1{1+\rho+\dots+\rho^m}=\frac{1-\rho}{1-\rho^{m+1}}\ (\rho\ne1),\qquad \pi_i=\frac1{m+1}\ (\rho=1).$$
+For $b=0.1$, $d=0.2$: $\rho=\frac12$, $\pi_0=\frac{1/2}{1-1/16}=\frac8{15}$, $\pi_1=\frac4{15}$, $\pi_2=\frac2{15}$, $\pi_3=\frac1{15}$.`,
+    [part("$\\pi_0$", "8/15"), part("$\\pi_3$ (the buffer is full)", "1/15")], { diff: "Medium" });
+
+  add(4153, "r19", 3, 20, "A robot with two exits: absorption probabilities and times", ["Markov Chains", "Absorption"],
+    t`A robot moves between rooms A and B and stops when it reaches exit L or exit R. The diagram gives the one-step transition probabilities; staying in a room for one step counts as a step.
+
+@fig r19-robot
+
+**(a)** For each starting room, find the probability that the robot reaches R before L.
+
+**(b)** Combine L and R into one absorbing state E. Find the expected number of steps until the robot reaches an exit, from each starting room.`,
+    t`From either room the chance of exiting on the next step is at least $\frac16$, so the robot exits with probability 1 and the exit time has a finite mean.
+
+**(a)** With $a_L=0$, $a_R=1$: $a_A=\frac12a_A+\frac13a_B+\frac16$ and $a_B=\frac14a_A+\frac18$. Substituting, $\frac5{12}a_A=\frac5{24}$, so **$a_A=\frac12$** and **$a_B=\frac14$**.
+
+**(b)** From B the robot moves to E w.p. $\frac58+\frac18=\frac34$. With $t_E=0$: $t_A=1+\frac12t_A+\frac13t_B$, $t_B=1+\frac14t_A$. Substituting, $\frac5{12}t_A=\frac43$, so **$t_A=\frac{16}5$** and **$t_B=\frac95$**.`,
+    [part("(a) $a_A$", "1/2"), part("(a) $a_B$", "1/4"), part("(b) $t_A$", "16/5"), part("(b) $t_B$", "9/5")], { diff: "Medium" });
+
+  add(4250, "l20", "", 20, "Two-state chain: joint probabilities far in the future", ["Markov Chains", "Steady State"],
+    t`A chain has states 1 and 2 with $p_{11}=0.5$, $p_{12}=0.5$, $p_{21}=0.2$, $p_{22}=0.8$. Its steady-state probabilities are $\pi_1=\frac27$, $\pi_2=\frac57$. The process starts at state 1. Find, to a very good approximation,
+
+**(a)** $P(X_1=1,\ X_{100}=1\mid X_0=1)$;
+
+**(b)** $P(X_{100}=1,\ X_{101}=2\mid X_0=1)$.`,
+    t`**(a)** $P(X_1=1\mid X_0=1)\,r_{11}(99)=p_{11}\,r_{11}(99)\approx0.5\cdot\frac27=\frac17$.
+
+**(b)** $r_{11}(100)\,p_{12}\approx\frac27\cdot0.5=\frac17$. This is the long-run frequency of $1\to2$ transitions, $\pi_1p_{12}$.`,
+    [part("(a)", "1/7", { tol: 0.001 }), part("(b)", "1/7", { tol: 0.001 })], { diff: "Easy", title: "Two-state chain: joint probabilities far in the future (L20 example)", source: "Fall 2026 Lecture 20 slides, example" });
+
+  // ---------------------------------------------------------------- Bayesian inference (L21)
+  add(4154, "r21", 1, 21, "Common mean of normal observations: posterior and MAP", ["Bayesian Inference", "Normal Distribution"],
+    t`Given $\Theta=\theta$, the observations $X_1,\dots,X_n$ are independent normal with mean $\theta$ and known variances $\sigma_1^2,\dots,\sigma_n^2$. The prior is $\Theta\sim N(x_0,\sigma_0^2)$. Given $X=(x_1,\dots,x_n)$, find **(a)** the posterior PDF of $\Theta$ and **(b)** the MAP estimate. Evaluate for $x_0=0$, $\sigma_0^2=1$, $n=2$, $\sigma_1^2=1$, $\sigma_2^2=2$, $x_1=3$, $x_2=6$. (Textbook Example 8.3.)`,
+    t`The posterior is proportional to $\exp\left(-\sum_{i=0}^n\frac{(\theta-x_i)^2}{2\sigma_i^2}\right)$, a quadratic in $\theta$ in the exponent, so it is **normal** with
+$$m=\frac{\sum_{i=0}^n x_i/\sigma_i^2}{\sum_{i=0}^n1/\sigma_i^2},\qquad v=\frac1{\sum_{i=0}^n1/\sigma_i^2}.$$
+**(b)** A normal PDF peaks at its mean, so $\hat\theta_{\text{MAP}}=m$ (this is also the LMS estimate).
+
+Numbers: $\sum1/\sigma_i^2=1+1+\frac12=\frac52$; $\sum x_i/\sigma_i^2=0+3+3=6$. So $m=\frac{12}5=2.4$, $v=\frac25$.`,
+    [part("Posterior mean (= MAP)", "12/5"), part("Posterior variance", "2/5")], { diff: "Medium" });
+
+  add(4155, "r21", 2, 21, "Signal detection and the matched filter", ["Hypothesis Testing", "Bayesian Inference", "Normal Distribution"],
+    t`A transmitter sends message $\Theta=1$ or $\Theta=2$, each with probability $\frac12$, as a signal $S=(a_1,\dots,a_n)$ or $(b_1,\dots,b_n)$ with equal energy $\sum a_i^2=\sum b_i^2$. The receiver observes $X_i=S_i+W_i$ with $W_i$ i.i.d. standard normal. Given $(x_1,\dots,x_n)$, which message was most likely sent? Apply the rule with $a=(1,1,-1)$, $b=(1,-1,1)$, $x=(0.5,\,1.2,\,-0.3)$. (Textbook Example 8.10.)`,
+    t`MAP with equal priors compares the likelihoods: choose 1 if $\sum(x_i-a_i)^2<\sum(x_i-b_i)^2$. Expanding and using equal energies, this is
+$$\text{choose }\Theta=1\iff\sum_i a_ix_i>\sum_i b_ix_i.$$
+The receiver correlates $x$ with each candidate signal (a **matched filter**) and picks the larger.
+
+Numbers: $\sum a_ix_i=0.5+1.2+0.3=2.0$ and $\sum b_ix_i=0.5-1.2-0.3=-1.0$, so choose **message 1**.`,
+    [part("$\\sum a_ix_i$", "2"), part("$\\sum b_ix_i$", "-1"), part("Chosen message (1 or 2)", "1")], { diff: "Medium" });
+
+  add(4156, "r21", 3, 21, "LMS estimate from a uniform observation with uniform noise", ["Bayesian Inference", "LMS Estimation"],
+    t`$\Theta$ is uniform on $[4,10]$ and we observe $X=\Theta+W$, where $W$ is uniform on $[-1,1]$ and independent of $\Theta$. Find the LMS estimator $E[\Theta\mid X=x]$. (Textbook Example 8.11.)`,
+    t`The joint PDF is constant on the parallelogram $4\le\theta\le10$, $\theta-1\le x\le\theta+1$. Given $X=x$, $\Theta$ is uniform on $[\max(4,x-1),\ \min(10,x+1)]$, so the LMS estimate is the midpoint:
+$$E[\Theta\mid X=x]=\begin{cases}\frac{x+5}2,&3\le x\le5,\\ x,&5\le x\le9,\\ \frac{x+9}2,&9\le x\le11.\end{cases}$$`,
+    [part("$x=4.5$", "4.75"), part("$x=7$", "7"), part("$x=10.5$", "9.75")], { diff: "Medium" });
+
+  // ---------------------------------------------------------------- LMS and linear LMS (L21-L22)
+  add(4157, "r22", 1, 21, "Linear LMS estimate of a coin's bias", ["Linear LMS", "Bayesian Inference"],
+    t`The probability of heads of a coin is $\Theta$, uniform on $[0,1]$. Given $\Theta=\theta$, the coin is tossed $n$ times independently and $X$ is the number of heads. Find the linear LMS estimator of $\Theta$ based on $X$. (Textbook Example 8.16.)`,
+    t`$\hat\Theta_L=E[\Theta]+\frac{\text{cov}(\Theta,X)}{\text{var}(X)}(X-E[X])$.
+
+- $E[\Theta]=\frac12$, $E[X]=\frac n2$, $\text{var}(\Theta)=\frac1{12}$.
+- $\text{cov}(\Theta,X)=E[\Theta X]-E[\Theta]E[X]=nE[\Theta^2]-\frac n4=\frac n3-\frac n4=\frac n{12}$.
+- $\text{var}(X)=E[\text{var}(X\mid\Theta)]+\text{var}(E[X\mid\Theta])=nE[\Theta(1-\Theta)]+\frac{n^2}{12}=\frac n6+\frac{n^2}{12}=\frac{n(n+2)}{12}$.
+
+So $\hat\Theta_L=\frac12+\frac1{n+2}\left(X-\frac n2\right)=$ **$\frac{X+1}{n+2}$** (here it equals the LMS estimate).`,
+    [part("$n=10$, $X=7$", "2/3")], { diff: "Medium" });
+
+  add(4158, "r22", 2, 21, "LMS estimate of a normal mean and its mean squared error", ["LMS Estimation", "Bayesian Inference", "Normal Distribution"],
+    t`$X_i=\Theta+W_i$ for $i=1,\dots,n$, with $\Theta,W_1,\dots,W_n$ independent normal, $\Theta\sim N(x_0,\sigma_0^2)$, $W_i\sim N(0,\sigma_i^2)$. Find the LMS estimator of $\Theta$ and its mean squared error. Evaluate the MSE for $\sigma_0^2=1$, $n=2$, $\sigma_1^2=1$, $\sigma_2^2=2$, and for $\sigma_0^2=\sigma_1^2=\dots=\sigma_n^2=\sigma^2$ with $n=9$.`,
+    t`The posterior is normal (Recitation 21 P1), so the LMS estimator is its mean, $\hat\Theta=\frac{\sum_{i=0}^nX_i/\sigma_i^2}{\sum_{i=0}^n1/\sigma_i^2}$ (with $X_0=x_0$). The posterior variance does not depend on the observed values, so the MSE equals it:
+$$\text{MSE}=\frac1{\sum_{i=0}^n1/\sigma_i^2}.$$
+Numbers: $\frac1{5/2}=\frac25$; with equal variances, $\frac{\sigma^2}{n+1}=\frac{\sigma^2}{10}$.`,
+    [part("MSE, first case", "2/5"), part("MSE with equal variances, $n=9$, as a multiple of $\\sigma^2$", "1/10")], { diff: "Medium" });
+
+  add(4159, "r22", 3, 21, "E[Y₁ | Y] = Y/n, and estimators by splitting into sums", ["LMS Estimation", "Normal Distribution", "Poisson Distribution"],
+    t`**(a)** Let $Y_1,\dots,Y_n$ be i.i.d. and $Y=Y_1+\dots+Y_n$. Show that $E[Y_1\mid Y]=Y/n$.
+
+**(b)** $\Theta$ and $W$ are independent zero-mean normals with integer variances $k$ and $m$. Use (a) to find $E[\Theta\mid\Theta+W]$.
+
+**(c)** Repeat (b) when $\Theta$ and $W$ are independent Poisson with integer means $\lambda$ and $\mu$. (Textbook Exercise 8.13; also PS10 P4.)`,
+    t`**(a)** By symmetry $E[Y_1\mid Y]=\dots=E[Y_n\mid Y]$; they add to $E[Y\mid Y]=Y$, so each is $Y/n$.
+
+**(b)** Write $\Theta=Z_1+\dots+Z_k$ and $W=Z_{k+1}+\dots+Z_{k+m}$ with $Z_i$ i.i.d. $N(0,1)$. Then $E[Z_i\mid\Theta+W]=\frac{\Theta+W}{k+m}$, so **$E[\Theta\mid\Theta+W]=\frac k{k+m}(\Theta+W)$**, the same as the normal formula $\frac{\sigma_\Theta^2}{\sigma_\Theta^2+\sigma_W^2}x$.
+
+**(c)** Same argument with $Z_i$ i.i.d. Poisson(1): **$E[\Theta\mid\Theta+W]=\frac\lambda{\lambda+\mu}(\Theta+W)$**.`,
+    [part("(b) $k=2$, $m=3$, $\\Theta+W=5$", "2"), part("(c) $\\lambda=1$, $\\mu=4$, $\\Theta+W=10$", "2")], { diff: "Medium" });
+
+  // ---------------------------------------------------------------- Recitation 23 (L22-L23)
+  add(4160, "r23", 1, 22, "Can a noise-only observation help?", ["LMS Estimation", "Linear LMS", "Normal Distribution"],
+    t`$\Theta$, $W$, $V$ are independent standard normal. We observe $X=\Theta+W$ and $Y=W+V$: $X$ measures $\Theta$, and $Y$ is a noisy measurement of the disturbance $W$.
+
+**(a)** Show that $f_{\Theta\mid X,Y}(\theta\mid x,y)\propto\exp(-Q(\theta;x,y))$ with $Q$ a strictly convex quadratic in $\theta$, so the posterior is normal.
+
+**(b)** Find the MAP, LMS, and LLMS estimators.
+
+**(c)** Find the minimum MSE using $(X,Y)$ and compare it with the minimum MSE using only $X$.`,
+    t`**(a)** Integrate out $W$: $f(\theta,x,y)=\int\phi(\theta)\phi(w)\phi(x-\theta-w)\phi(y-w)\,dw$. Every factor is the exponential of a quadratic, and integrating a Gaussian in $w$ leaves the exponential of a quadratic in $(\theta,x,y)$; the coefficient of $\theta^2$ is positive. So the posterior is normal.
+
+**(b)** $(\Theta,X,Y)$ is jointly normal with zero means, so MAP = LMS = LLMS $=\Sigma_{\Theta Z}\Sigma_{ZZ}^{-1}Z$ with $Z=(X,Y)$: $\text{var}X=\text{var}Y=2$, $\text{cov}(X,Y)=1$, $\text{cov}(\Theta,X)=1$, $\text{cov}(\Theta,Y)=0$. $\Sigma_{ZZ}^{-1}=\frac13\begin{pmatrix}2&-1\\-1&2\end{pmatrix}$, so
+$$\hat\Theta=\frac{2X-Y}3.$$
+**(c)** $\text{MSE}=1-(1,0)\Sigma_{ZZ}^{-1}(1,0)^T=1-\frac23=\frac13$. With $X$ alone, $\hat\Theta=X/2$ and $\text{MSE}=\frac12$. $Y$ carries no information about $\Theta$ by itself, but it estimates part of the noise in $X$, which is then subtracted.
+
+Note: $X$ and $Y$ are not conditionally independent given $\Theta$ (they share $W$), so the likelihood is $f_{X\mid\Theta}\,f_{Y\mid X,\Theta}$. The MSE drops by $\frac16$, a one-third reduction.`,
+    [part("Coefficient of $X$", "2/3"), part("Coefficient of $Y$", "-1/3"), part("Estimate for $x=3$, $y=1$", "5/3"), part("MSE using $(X,Y)$", "1/3"), part("MSE using $X$ only", "1/2")]);
+
+  add(4161, "r23", 2, 22, "Confidence interval with a shared random offset", ["Classical Inference", "Confidence Intervals"],
+    t`$\theta$ is an unknown constant. We observe $X_i=\theta+U+W_i$, $i=1,\dots,n$, with $U\sim N(0,\tau^2)$ and $W_i$ i.i.d. $N(0,v)$, all independent; $v,\tau^2>0$ are known. The **same** $U$ appears in every observation. Build a 95% confidence interval for $\theta$ from the sample mean $\bar X_n$. Find its length and the limit of the length as $n\to\infty$.`,
+    t`$\bar X_n=\theta+U+\bar W_n$ is normal with mean $\theta$ and variance $\tau^2+\frac vn$ (the common $U$ does not average out). So
+$$\left[\bar X_n-1.96\sqrt{\tau^2+\tfrac vn},\ \bar X_n+1.96\sqrt{\tau^2+\tfrac vn}\right],\qquad \text{length }3.92\sqrt{\tau^2+\tfrac vn}\ \to\ 3.92\,\tau.$$
+More data cannot remove the shared offset, so the interval does not shrink to zero.`,
+    [part("Length for $\\tau^2=1$, $v=4$, $n=16$", "3.92*sqrt(1.25)", { tol: 0.002 }), part("Limit of the length for $\\tau^2=1$", "3.92", { tol: 0.002 })]);
+
+  add(4162, "r23", 3, 22, "MLE of an exponential rate", ["Classical Inference", "Maximum Likelihood"],
+    t`Interarrival times $X_1,\dots,X_n$ are i.i.d. exponential with unknown rate $\theta$. Find the ML estimate of $\theta$ from $x_1,\dots,x_n$. (Textbook Example 9.3.)`,
+    t`$\log f=n\log\theta-\theta\sum x_i$. Setting the derivative $\frac n\theta-\sum x_i$ to zero gives **$\hat\theta_{\text{ML}}=\frac n{\sum_ix_i}=\frac1{\bar x}$**: the reciprocal of the average interarrival time.`,
+    [part("$x=(1,\\,2,\\,0.5,\\,0.5)$", "1")], { diff: "Easy" });
+
+  // ---------------------------------------------------------------- Problem Set 10 (never due)
+  add(4241, "ps10", 1, 21, "Signal plus i.i.d. noise: LMS by symmetry", ["LMS Estimation"],
+    t`We receive $Y=X+W$, where $X$ and $W$ are i.i.d. Find the LMS estimate $\hat x$ of $X$ given $Y=y$.`,
+    t`By symmetry $E[X\mid Y]=E[W\mid Y]$, and $E[X\mid Y]+E[W\mid Y]=E[Y\mid Y]=Y$. So **$\hat x=y/2$**, whatever the common distribution.`,
+    [part("$y=3$", "3/2")], { diff: "Easy" });
+
+  add(4242, "ps10", 2, 21, "A coin-minting machine with prior 2(1 − θ)", ["Bayesian Inference", "Beta Distribution", "MAP Estimation"],
+    t`A machine makes coins whose probability of heads $\Theta$ has PDF $f_\Theta(\theta)=2(1-\theta)$ on $[0,1]$. One coin is tossed repeatedly, independently.
+
+**(a)** $P(\text{first toss is heads})$. **(b)** The conditional PDF of $\Theta$ given heads on the first toss. **(c)** The conditional probability of heads on the second toss given heads on the first. **(d)** The first $n$ tosses gave $k$ heads: find the MAP estimate of $\Theta$. (Hint: $\int_0^1\theta^{\alpha-1}(1-\theta)^{\beta-1}d\theta=\frac{(\alpha-1)!(\beta-1)!}{(\alpha+\beta-1)!}$.)`,
+    t`**(a)** $\int_0^12\theta(1-\theta)\,d\theta=\frac13$.
+
+**(b)** $f_{\Theta\mid A}(\theta)=\frac{\theta\cdot2(1-\theta)}{1/3}=6\theta(1-\theta)$ on $[0,1]$.
+
+**(c)** $\int_0^1\theta\cdot6\theta(1-\theta)\,d\theta=\frac12$.
+
+**(d)** The posterior is $\propto\theta^k(1-\theta)^{n-k+1}$. Setting $\frac k\theta-\frac{n-k+1}{1-\theta}=0$ gives **$\hat\theta_{\text{MAP}}=\frac k{n+1}$**.`,
+    [part("(a)", "1/3"), part("(b) posterior density at $\\theta=1/2$", "3/2"), part("(c)", "1/2"), part("(d) $n=10$, $k=4$", "4/11")], { diff: "Medium" });
+
+  add(4243, "ps10", 3, 21, "Particle counts with a gamma prior", ["Bayesian Inference", "Poisson Distribution", "Conjugate Priors"],
+    t`The number of particles in one hour is $X$, Poisson with rate $\Theta$: $p_{X\mid\Theta}(x\mid\theta)=e^{-\theta}\theta^x/x!$. The prior is $f_\Theta(\theta;\alpha,\beta)=\theta^\alpha e^{-\beta\theta}/C(\alpha,\beta)$ for $\theta>0$, with $E[\Theta]=\frac{\alpha+1}\beta$ and $\text{var}(\Theta)=\frac{\alpha+1}{\beta^2}$.
+
+**(a)** Find $\alpha',\beta'$ with $f_{\Theta\mid X}(\theta\mid x)=f_\Theta(\theta;\alpha',\beta')$.
+
+**(b)** No particles were seen in the first hour. Given $\Theta$, the hours are i.i.d. What is the probability of exactly one particle in the second hour? (Use $\frac{C(\alpha+1,\beta)}{C(\alpha,\beta)}=\frac{\alpha+1}\beta$ and $\frac{C(\alpha,\beta+1)}{C(\alpha,\beta)}=\left(\frac\beta{\beta+1}\right)^{\alpha+1}$.)
+
+**(c)** Find $\hat\theta_{\text{LMS}}$ given $X=x$ and its conditional MSE.`,
+    t`**(a)** Posterior $\propto\theta^{\alpha+x}e^{-(\beta+1)\theta}$: **$\alpha'=\alpha+x$, $\beta'=\beta+1$**.
+
+**(b)** $p_{X'\mid X}(x'\mid x)=\frac{C(\alpha+x+x',\beta+2)}{x'!\,C(\alpha+x,\beta+1)}$, so
+$$p_{X'\mid X}(1\mid0)=\frac{C(\alpha+1,\beta+2)}{C(\alpha,\beta+1)}=\frac{(\alpha+1)(\beta+1)^{\alpha+1}}{(\beta+2)^{\alpha+2}}.$$
+**(c)** The posterior is gamma$(\alpha+x,\beta+1)$, so $\hat\theta_{\text{LMS}}=\frac{\alpha+x+1}{\beta+1}$ and the conditional MSE is the posterior variance $\frac{\alpha+x+1}{(\beta+1)^2}$.`,
+    [part("(b) $\\alpha=2$, $\\beta=1$", "8/27"), part("(c) $\\hat\\theta_{\\text{LMS}}$ for $\\alpha=2$, $\\beta=1$, $x=3$", "3"), part("(c) conditional MSE, same values", "3/2")]);
+
+  add(4244, "ps10", 5, 21, "k coins with a common uniform bias: geometric tosses", ["Bayesian Inference", "Geometric Distribution", "MAP Estimation"],
+    t`$k$ coins share a probability of heads $q$, the value of $Q\sim$ uniform$[0,1]$; given $Q=q$, all tosses are independent. $T_i$ is the number of tosses of coin $i$ until its first heads (inclusive). Use $\int_0^1q^k(1-q)^m\,dq=\frac{k!\,m!}{(k+m+1)!}$.
+
+**(a)** Find the PMF of $T_1$. **(b)** Find the LMS estimate of $Q$ given $T_1=t$. **(c)** Find the MAP estimate of $Q$ given $T_1=t_1,\dots,T_k=t_k$.`,
+    t`**(a)** $p_{T_1}(t)=\int_0^1(1-q)^{t-1}q\,dq=\frac{1}{t(t+1)}$, $t=1,2,\dots$
+
+**(b)** $E[Q\mid T_1=t]=t(t+1)\int_0^1q^2(1-q)^{t-1}dq=\frac{2t(t+1)(t-1)!}{(t+2)!}=\frac2{t+2}$.
+
+**(c)** Posterior $\propto q^k(1-q)^{\sum t_i-k}$. The derivative is zero at **$\hat q=\frac k{\sum_it_i}$**.`,
+    [part("(a) $p_{T_1}(3)$", "1/12"), part("(b) $t=3$", "2/5"), part("(c) $k=3$, $t=(2,4,6)$", "1/4")], { diff: "Medium" });
+
+  add(4245, "ps10", 6, 22, "MLE of a coin's bias from the number of tosses to l heads", ["Classical Inference", "Maximum Likelihood", "Pascal Distribution"],
+    t`A coin with unknown bias $\theta$ is tossed until $l>0$ heads appear ($l$ fixed in advance). $N$ is the number of tosses. Find the MLE of $\theta$ given $N=n$.`,
+    t`$P_\theta(N=n)=\binom{n-1}{l-1}\theta^l(1-\theta)^{n-l}$ (the last toss is the $l$-th head). Setting the derivative of $l\log\theta+(n-l)\log(1-\theta)$ to zero gives **$\hat\theta=\frac ln$**, the fraction of heads.`,
+    [part("$l=3$, $n=12$", "1/4")], { diff: "Easy" });
 
   for (const p of P) for (const q of p.parts) if (!q.accept && q.tol === undefined && Number.isInteger(root.Expr.evaluate(q.answer))) q.tol = 0;
   root.PROBLEMS = (root.PROBLEMS || []).concat(P);

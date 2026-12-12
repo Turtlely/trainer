@@ -1,6 +1,7 @@
 // Checks the in-browser code tasks: every official solution passes all tests, and common mistakes fail.
 const path = require("path");
 require(path.join(__dirname, "..", "js", "cinterp.js"));
+require(path.join(__dirname, "..", "js", "rvsim.js"));
 require(path.join(__dirname, "..", "js", "code-6191.js"));
 const { runTask, all } = globalThis.CodeTasks;
 let fails = 0;
@@ -231,6 +232,54 @@ expectFail(1724, 1, S["1724c"].replace("  wait(can_exit);\n", ""), "passengers e
 expectPass(1715, 0, S[1715].replace("for (int i_t = 0; i_t < n; i_t += t)\n    for (int j_t = 0; j_t < n; j_t += t)", "for (int j_t = 0; j_t < n; j_t += t)\n    for (int i_t = 0; i_t < n; i_t += t)").replace("for (int i = i_t; i < i_t + t; i++)\n        for (int j = j_t; j < j_t + t; j++)", "for (int j = j_t; j < j_t + t; j++)\n        for (int i = i_t; i < i_t + t; i++)"), "swapped order inside tiles (also correct)");
 expectFail(1726, 0, `void compute() { for (int i = 0; i < N; i++) for (int j = 0; j < 4; j++) O[i] += M[i][j] * V[j]; }`, "version (ii)", /cycles/);
 expectFail(1788, 0, `void kernel() { for (int i = 0; i < N; i += T) for (int ii = i; ii < i + T; ii++) for (int j = 0; j < N; j++) for (int k = 0; k < N; k++) for (int m = 0; m < N; m++) A[ii][m] += B[ii][j] * C[j][k] * D[k][m]; }`, "only i tiled", /misses/);
+// ---- assembly tasks
+const T1703 = all[1703].tasks[0].template;
+expectFail(1703, 0, T1703, "the original handler", /never returned/);
+expectFail(1703, 0, T1703.replace("    lw a1, curProc\n    sw a2", "    addi a2, a2, 4\n    lw a1, curProc\n    sw a2"), "addi a2, a2, 4 right after csrr (the key's first place: lw a0 then reads the next instruction)", /a2 was already/);
+expectPass(1703, 0, T1703.replace("    csrw mepc, a2\n", "    addi a2, a2, 4\n    csrw mepc, a2\n"), "addi a2, a2, 4 before csrw (official)");
+expectFail(1703, 0, T1703.replace("    lw a0, 0(a2)  ", "    addi a2, a2, 12\n    lw a0, 0(a2)  "), "a wrong address for the instruction", /not a mul/);
+expectFail(1703, 0, T1703.replace("    mret ", "    addi a2, a2, 4\n    mret "), "a2 + 4 after restore_regs (mepc unchanged)", /never returned/);
+expectFail(1703, 0, T1703.replace("    call emulate_mul\n", "    call emulate_mul\n    addi a2, a2, 4\n"), "a2 + 4 right after the call (a2 is overwritten)");
+expectFail(1703, 0, T1703.replace("    csrw mepc, a2\n", "    addi a2, a2, 4\n    addi a2, a2, 0\n    csrw mepc, a2\n"), "two added instructions", /exactly one/);
+expectFail(1703, 0, T1703.replace("    restore_regs          # restore regs from curProc\n", "").replace("    csrw mepc, a2\n", "    addi a2, a2, 4\n    csrw mepc, a2\n"), "the fix, but restore_regs removed", /back from ex_handler/);
+expectFail(1703, 0, T1703.replace("ex_handler:", "exh:"), "no ex_handler label", /ex_handler/);
+S[1784] = `Wait:
+again: li t1, 0          # lock mutex
+wl:    swap x0, lock, t1
+       beqz t1, wl
+       lw t1, 0(a0)
+       bnez t1, gotit
+       li t1, 1          # unlock mutex
+       sw t1, lock(x0)
+       beqz x0, again    # repeat
+gotit: addi t1, t1, -1
+       sw t1, 0(a0)
+       li t1, 1          # unlock mutex
+       sw t1, lock(x0)
+       ret
+
+Signal:
+       li t1, 0          # lock mutex
+sl:    swap x0, lock, t1
+       beqz t1, sl
+       lw t1, 0(a0)
+       addi t1, t1, 1
+       sw t1, 0(a0)
+       li t1, 1          # unlock mutex
+       sw t1, lock(x0)
+       ret
+`;
+expectPass(1784, 0, S[1784], "official (x1 renamed to t1, s at 0(a0))");
+expectPass(1784, 0, S[1784].replace(/swap x0, lock, t1/g, "la t2, lock\n       amoswap.w t1, t1, (t2)").replace("wl:    la", "wl:    la").replace("sl:    la", "sl:    la"), "amoswap.w instead of swap (also correct)");
+expectFail(1784, 0, all[1784].tasks[0].template, "the empty template");
+expectFail(1784, 0, `Wait:\n  lw t1, 0(a0)\n  beqz t1, Wait\n  addi t1, t1, -1\n  sw t1, 0(a0)\n  ret\nSignal:\n  lw t1, 0(a0)\n  addi t1, t1, 1\n  sw t1, 0(a0)\n  ret\n`, "no lock (race on s)", /critical section|counter|s = |passed Wait/);
+expectFail(1784, 0, S[1784].replace("       li t1, 1          # unlock mutex\n       sw t1, lock(x0)\n       beqz x0, again", "       beqz x0, again"), "Wait keeps the lock while it waits", /did not finish/);
+expectFail(1784, 0, S[1784].replace("       sw t1, 0(a0)\n       li t1, 1          # unlock mutex\n       sw t1, lock(x0)\n       ret\n`".slice(0, 0) + "       addi t1, t1, 1\n       sw t1, 0(a0)\n       li t1, 1          # unlock mutex\n       sw t1, lock(x0)\n       ret", "       addi t1, t1, 1\n       sw t1, 0(a0)\n       ret"), "Signal never unlocks", /did not finish/);
+expectFail(1784, 0, S[1784].replace("bnez t1, gotit", "j gotit"), "Wait does not check s > 0", /s = 0|passed Wait|critical section|expected/);
+expectFail(1784, 0, S[1784].replace(/li t1, 0          # lock mutex/g, "li t1, 1          # lock mutex"), "wrong lock value (swaps in 1)", /critical section|counter|did not finish|passed Wait/);
+expectFail(1784, 0, S[1784].replace("wl:    swap", "wl:    swap").replace("Signal:\n", "Signal:\n       li ra, 0\n"), "ra overwritten", /ra was overwritten/);
+expectFail(1784, 0, S[1784].replace("gotit:", "loop:\ngotit:").replace("sl:", "loop:"), "a label used twice", /line \d+: the label "loop" is defined twice/);
+expectFail(1784, 0, S[1784].replace("lw t1, 0(a0)\n       bnez", "lw t1, 0(a0\n       bnez"), "bad syntax", /line \d+:/);
 // syntax errors give a line number
 expectFail(1751, 0, "ProcState* eh_dispatcher(ProcState* curProc, int cause) {\n  return curProc\n}", "a missing semicolon", /line 2: missing/);
 console.log(fails ? `\n${fails} FAILURE(S)` : "\nall code-task checks passed");

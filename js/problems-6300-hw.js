@@ -1,10 +1,8 @@
 // 6.3000 Fall 2026 Homework 10 and 11 (the homework after Quiz 2). Text is transcribed from the
 // homework pages. Figures: vector plots converted from the HW10 solution PDFs, raster figures from the
 // homework pages re-encoded, and plots that follow from a formula drawn by D._panels (js/figs-6300-hw.js).
-// HW10 answers come from the official solutions. HW11 solutions were not released when this file was
-// written (due Dec 3), so the HW11 answers were worked out here: the 11x11 phase problems were solved by
-// computing the DFT of the transcribed signals and matching every cell of every panel; Fourier Matching
-// by correlating DFT magnitudes with the panels; the other two by reasoning (explained in each solution).
+// HW10 and HW11 answers come from the official solutions. (The HW11 keys were first worked out here by
+// computing the DFTs; on 2026-12-10 all of them were checked against the released official solutions.)
 // Load after drills-6300.js and figs-6300-hw.js.
 (function (root) {
   const t = String.raw;
@@ -150,7 +148,7 @@ $$f_c=[${fc.join(", ")}].$$`,
     t`The signals on the left are periodic with period $N=20$. The plots on the right show the angles of Fourier series coefficients $a_k$ (an "X" marks an undefined angle). Which angle plot (A–G) belongs to each signal? (A plot can be the answer for more than one signal.)
 
 @fig hw11-ph1d`,
-    t`${P1.map((L, i) => `Signal ${i + 1}: **${L}**`).join(". ")}. (Worked out here; the official key was not out yet.)
+    t`${P1.map((L, i) => `Signal ${i + 1}: **${L}**`).join(". ")}. (This matches the official solution.)
 
 Write each signal as the constant 1 minus a few impulses. The constant affects only $a_0$. An impulse of size $-b$ at $n_0$ gives $-\frac b{20}e^{-j2\pi kn_0/20}$: angle $\pi-\frac{\pi kn_0}{10}$.
 
@@ -160,7 +158,7 @@ Write each signal as the constant 1 minus a few impulses. The constant affects o
 - **4:** $1-\delta[n-2]$: twice the slope, so it wraps once at $k=10$: **G**.
 - **5:** $1-\delta[n]-\delta[n-10]$: $a_k\propto1+(-1)^k$, which is 0 for odd $k$ (X) and gives angle $\pi$ for even $k$: **D**.
 - **6:** $1-\delta[n-1]-\delta[n-11]$: X for odd $k$, and $\pi-\frac{\pi k}{10}$ for even $k$: **E**.`,
-    P1.map((L, i) => tpart(`Signal ${i + 1}`, L)), false);
+    P1.map((L, i) => tpart(`Signal ${i + 1}`, L)));
 
   const P2 = ["C", "E", "L", "F", "A", "D", "J", "K"];
   hw(3713, 11, 17, "Find the phase in 2D: real DFTs of symmetric 11 × 11 patterns", ["2D DFT", "Matching"],
@@ -171,7 +169,7 @@ Write each signal as the constant 1 minus a few impulses. The constant affects o
 Which panel (A–L) shows the angle of each signal's $11\times11$ DFT? Black is 0, white is $\pi$, and gray marks samples where the angle is undefined (magnitude 0).
 
 @fig hw11-ph2d-F`,
-    t`${P2.map((L, i) => `${i + 1}: **${L}**`).join(". ")}. (Worked out here by computing each DFT; every cell of the chosen panel matches.)
+    t`${P2.map((L, i) => `${i + 1}: **${L}**`).join(". ")}. (This matches the official solution.)
 
 Every signal is symmetric about the origin, so every DFT is real: each angle is 0 (positive), $\pi$ (negative), or undefined (0).
 
@@ -181,7 +179,7 @@ Every signal is symmetric about the origin, so every DFT is real: each angle is 
 - **5** (full columns white, black, white) is signal 2 turned 90°: **A**.
 - **6** and **7** (a black row segment between two white segments, 3 and 5 wide) are separable: $\left(-1+2\cos\frac{2\pi k_r}{11}\right)\times$ a Dirichlet kernel in $k_c$. The sign pattern of the product gives **D** (3 wide) and **J** (5 wide).
 - **3** (two white blocks, 3 wide and 5 tall, above and below the center row) and **8** (a white column with a black center) are also separable, with the roles of $k_r$ and $k_c$ swapped: **L** and **K**.`,
-    P2.map((L, i) => tpart(`Signal ${i + 1}`, L)), false);
+    P2.map((L, i) => tpart(`Signal ${i + 1}`, L)));
 
   const P3 = ["A", "I", "Y", "K", "Z", "Q", "P", "U"];
   hw(3714, 11, 17, "2D phases: DFT angles of shifted impulses (11 × 11)", ["2D DFT", "Matching"],
@@ -192,7 +190,7 @@ Every signal is symmetric about the origin, so every DFT is real: each angle is 
 Which panel (A–Z) shows the angle of each image's $11\times11$ DFT? Black is 0, white is $\pm\pi$, red is positive, and blue is negative (solid red $\frac\pi2$, solid blue $-\frac\pi2$). The origin is at the center, $k_r$ increases downward, and $k_c$ to the right. For reference, A ramps from $-\pi$ in the top row to $\pi$ in the bottom row.
 
 @fig hw11-2dph-F`,
-    t`${P3.map((L, i) => `${i + 1}: **${L}**`).join(". ")}. (Worked out here by computing each DFT and comparing every cell.)
+    t`${P3.map((L, i) => `${i + 1}: **${L}**`).join(". ")}. (This matches the official solution.)
 
 An impulse at $(r_0,c_0)$ has DFT $\frac1{121}e^{-j2\pi(k_rr_0+k_cc_0)/11}$: a linear phase ramp. The ramp runs in the direction of $(r_0,c_0)$, and its slope grows with the distance from the origin.
 
@@ -201,7 +199,7 @@ An impulse at $(r_0,c_0)$ has DFT $\frac1{121}e^{-j2\pi(k_rr_0+k_cc_0)/11}$: a l
 - **5** ($r_0=1$, $c_0=3$): a steep ramp that is mostly horizontal: **Z**.
 - **6** (two impulses, symmetric about the origin): the sum is real, $2\cos(\cdot)$, so the angle is only 0 or $\pi$, in diagonal bands: **Q**. **7** (two impulses at $r=\pm2$): bands across $k_r$ only: **P**.
 - **8** (a full row at $r_0=2$ plus one impulse at the origin): the row is nonzero only at $k_c=0$, so the angle varies only down the center column: **U**.`,
-    P3.map((L, i) => tpart(`Image ${i + 1}`, L)), false);
+    P3.map((L, i) => tpart(`Image ${i + 1}`, L)));
 
   const P4 = ["B", "G", "F", "E", "A", "D", "C"];
   hw(3715, 11, 17, "Fourier matching: outlines of shapes and their DFT magnitudes", ["2D DFT", "Matching"],
@@ -212,7 +210,7 @@ An impulse at $(r_0,c_0)$ has DFT $\frac1{121}e^{-j2\pi(k_rr_0+k_cc_0)/11}$: a l
 Each panel below shows the DFT magnitudes of one of the images (origin at the center). Which transform (A–G) goes with each image (1–7)?
 
 @fig hw11-fm-F`,
-    t`${P4.map((L, i) => `${i + 1}: **${L}**`).join(". ")}. (Worked out here; correlating each computed DFT magnitude with the panels gives the same answers.)
+    t`${P4.map((L, i) => `${i + 1}: **${L}**`).join(". ")}. (This matches the official solution.)
 
 A straight edge gives a streak in the DFT, perpendicular to the edge. Parallel edges share a streak. So the streak directions count the edge directions.
 
@@ -222,7 +220,7 @@ A straight edge gives a streak in the DFT, perpendicular to the edge. Parallel e
 - **5** (hexagon) and **7** (triangle) both have three edge directions (6 streaks). The hexagon's parallel opposite sides make ripples along each streak (**A**). The triangle's streaks are clean (**C**).
 - **6** (pentagon): five edge directions, none parallel, give 10 streaks: **D**.
 - **3** (stick figure): no regular structure, a blob with ring-like texture from the round head: **F**.`,
-    P4.map((L, i) => tpart(`Image ${i + 1}`, L)), false);
+    P4.map((L, i) => tpart(`Image ${i + 1}`, L)));
 
   const P5 = ["D", "B", "C", "A", "F", "E", "G"];
   hw(3716, 11, 17, "Fourier picture matching: photos and their DFT magnitudes", ["2D DFT", "Images", "Matching"],
@@ -233,14 +231,14 @@ A straight edge gives a streak in the DFT, perpendicular to the edge. Parallel e
 Each panel below shows the DFT magnitudes of one of the images (origin at the center). Which transform (A–G) goes with each image (1–7)?
 
 @fig hw11-fpm-F`,
-    t`${P5.map((L, i) => `${i + 1}: **${L}**`).join(". ")}. (Worked out here by reasoning; the official key was not out yet.)
+    t`${P5.map((L, i) => `${i + 1}: **${L}**`).join(". ")}. (This matches the official solution.)
 
 - **3** (honeycomb): a periodic hexagonal pattern gives a hexagonal lattice of bright dots: **C**.
 - **5** (STOP sign): a large octagon gives a compact center with an 8-point star: **F**.
 - **1** (sea and horizon): mostly horizontal structure (the horizon and the waves), so the energy spreads along the vertical $k$ axis: **D**.
 - **7** (facade with a regular grid of windows): a strong cross with periodic dots along the axes from the window spacing: **G**. **6** (a busier street scene) also has strong horizontal and vertical lines, but less regular: the other cross, **E**.
 - **2** (a few large peppers) is smooth, so its energy stays near the origin: the small blob, **B**. **4** (many small peppers) has more fine detail: the wider blob, **A**.`,
-    P5.map((L, i) => tpart(`Image ${i + 1}`, L)), false);
+    P5.map((L, i) => tpart(`Image ${i + 1}`, L)));
 
   hw(3717, 11, 17, "MIT logo lab: DTFTs of pulses and rectangles", ["DTFT", "2D Fourier Transform"],
     t`The lab builds an image from white rectangles on a black background, and makes each rectangle as a horizontal pulse times a vertical pulse. (The lab itself is Python code with lib6300; these are its pencil-and-paper parts.)

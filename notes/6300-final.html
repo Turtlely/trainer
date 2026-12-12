@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>6.3000 Final Guide</title>
-<meta name="description" content="Study guide for the MIT 6.3000 final (Fall 2026): Fourier series and transforms, sampling, LTI systems, modulation, the DFT, STFT, FFT, 2D Fourier transforms, image filtering and inverse filtering." />
+<meta name="description" content="Study guide for the MIT 6.3000 final (Fall 2026): Fourier series and transforms, sampling, LTI systems, modulation, the DFT, STFT, FFT, 2D Fourier transforms, image filtering and inverse filtering, the DCT, MRI." />
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" />
 <script src="notes.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
@@ -19,7 +19,7 @@
 </header>
 
 <h1>6.3000 final exam study guide</h1>
-<p class="sub">The final (<b>Mon Dec 14, 1:30–4:30 pm</b>, three handwritten sheets) covers all lectures L1–L19, recitations, and homework. Sections 1–7 review the Quiz 1 and Quiz 2 material. Sections 8–12 cover the material after Quiz 2: the STFT, speech, the FFT, 2D Fourier transforms, and image filtering. Past finals are mostly matching problems; section 13 collects the matching rules.</p>
+<p class="sub">The final (<b>Mon Dec 14, 1:30–4:30 pm</b>, three handwritten sheets) covers all lectures L1–L22, recitations, and homework. Sections 1–7 review the Quiz 1 and Quiz 2 material. Sections 8–15 cover the material after Quiz 2: the STFT, speech, the FFT, 2D Fourier transforms, image filtering, the DCT and JPEG, MRI, and synthetic aperture optics. Past finals are mostly matching problems; section 16 collects the matching rules.</p>
 
 <nav class="toc">
   <a href="#conv">1. Conventions and the five Fourier representations</a>
@@ -34,7 +34,10 @@
   <a href="#fft">10. The FFT (L16)</a>
   <a href="#twod">11. 2D Fourier transforms (L17–L18)</a>
   <a href="#filt">12. 2D convolution, image filtering, inverse filtering (L18–L19)</a>
-  <a href="#match">13. Matching rules and practice map</a>
+  <a href="#dct">13. The DCT and JPEG (L20)</a>
+  <a href="#mri">14. MRI (L21)</a>
+  <a href="#sao">15. Synthetic aperture optics (L22)</a>
+  <a href="#match">16. Matching rules and practice map</a>
 </nav>
 
 <!-- ================================================================ 1 -->
@@ -208,7 +211,7 @@ $$X_d(\Omega)=\frac1T\sum_mX_c\!\left(\frac{\Omega-2\pi m}{T}\right).$$
 <p>Truncating in time multiplies by a window, which convolves the spectrum with the window's transform. Rectangular: DT sinc $\frac{\sin(\Omega N/2)}{\sin(\Omega/2)}$, narrow main lobe, large sidelobes (ripples). Triangular = rect * rect: sinc², smaller sidelobes. Hann $\sin^2\frac{\pi n}N$: smaller still.</p>
 <h3>Streaming filters: overlap-add</h3>
 <p>Filtering each length-$N$ block by zeroing DFT bins gives clicks (circular convolution, and no room for the filter's tail). <b>Overlap-add</b>: put only $s&lt;N$ new samples in each block, zero-pad to $N$, filter, and add the overlapping outputs. No artifact if the filter length $\le N-s+1$. To get a short $h[n]$ with fine frequency control: design $H_1$ on $N_f$ points, inverse-DFT, zero-pad $h_1$ to $N$, and (better) taper it with a Hann window to reduce ripple.</p>
-<div class="box practice"><p><a href="../index.html#/problem/3701">3701 spectrogram matching</a></p></div>
+<div class="box practice"><p><a href="../index.html#/problem/3701">3701 spectrogram matching</a> · <a href="../index.html#/problem/3831">3831 choosing N</a></p></div>
 
 <!-- ================================================================ 9 -->
 <h2 id="speech"><span class="num">9</span>Speech (L15)</h2>
@@ -234,6 +237,7 @@ $$F[k]=\tfrac12\Big(E[k]+e^{-j2\pi k/N}O[k]\Big),\qquad F[k+\tfrac N2]=\tfrac12\
 <li>Other radices: for $N$ divisible by 3, split into three interleaved blocks with twiddles $e^{-j2\pi k/N}$, $e^{-j4\pi k/N}$. Decimation in frequency splits the outputs instead.</li>
 <li>Precomputing the $N$ distinct kernel values speeds up a direct DFT by a constant factor only. Real input: $X[-k]=X^*[k]$ halves the work.</li>
 </ul>
+<div class="box practice"><p><a href="../index.html#/problem/3832">3832 real inputs and the inverse FFT</a></p></div>
 
 <!-- ================================================================ 11 -->
 <h2 id="twod"><span class="num">11</span>2D Fourier transforms (L17–L18)</h2>
@@ -269,7 +273,7 @@ $$F[k_r,k_c]=\frac1{RC}\sum_{r=0}^{R-1}\sum_{c=0}^{C-1}f[r,c]\,e^{-j2\pi\left(\f
 <p><b>Impulse at $(r_0,c_0)$</b>: a pure phase ramp $-2\pi(\frac{k_rr_0}R+\frac{k_cc_0}C)$; the ramp's direction is $(r_0,c_0)$ and its steepness grows with the distance. Two impulses symmetric about the origin: $2\cos(\cdot)$, real, bands of 0 and $\pi$.</p>
 </div>
 <p>Coordinates: with numpy-style $(r,c)$, $r$ increases downward. The DFT axes $(k_r,k_c)$ follow the same layout. Plots usually put DC at the center (fftshift).</p>
-<div class="box practice"><p><a href="../index.html#/problem/3605">3605 stripes</a> · <a href="../index.html#/problem/3613">3613 plaids</a> · <a href="../index.html#/problem/3625">3625 rectangle</a> · <a href="../index.html#/problem/3633">3633 impulse images</a> · <a href="../index.html#/problem/3636">3636 pluses and minuses</a> · <a href="../index.html#/problem/3652">3652</a> · <a href="../index.html#/problem/3653">3653 squares</a> · <a href="../index.html#/problem/3711">3711 basis functions</a> · <a href="../index.html#/problem/3713">3713</a> · <a href="../index.html#/problem/3714">3714 2D phases</a> · <a href="../index.html#/problem/3715">3715</a> · <a href="../index.html#/problem/3716">3716</a> · <a href="../index.html#/problem/3717">3717</a></p></div>
+<div class="box practice"><p><a href="../index.html#/problem/3605">3605 stripes</a> · <a href="../index.html#/problem/3613">3613 plaids</a> · <a href="../index.html#/problem/3625">3625 rectangle</a> · <a href="../index.html#/problem/3633">3633 impulse images</a> · <a href="../index.html#/problem/3636">3636 pluses and minuses</a> · <a href="../index.html#/problem/3652">3652</a> · <a href="../index.html#/problem/3653">3653 squares</a> · <a href="../index.html#/problem/3711">3711 basis functions</a> · <a href="../index.html#/problem/3713">3713</a> · <a href="../index.html#/problem/3714">3714 2D phases</a> · <a href="../index.html#/problem/3715">3715</a> · <a href="../index.html#/problem/3716">3716</a> · <a href="../index.html#/problem/3717">3717</a> · <a href="../index.html#/problem/3801">3801 bars (rec)</a> · <a href="../index.html#/problem/3833">3833 basis functions (lecture)</a> · <a href="../index.html#/problem/3834">3834 digits</a> · <a href="../index.html#/problem/3806">3806 stickmen</a> · <a href="../index.html#/problem/3722">3722 cats (HW12)</a></p></div>
 
 <!-- ================================================================ 12 -->
 <h2 id="filt"><span class="num">12</span>2D convolution, image filtering, inverse filtering (L18–L19)</h2>
@@ -303,10 +307,51 @@ $$F[k_r,k_c]=\frac1{RC}\sum_{r=0}^{R-1}\sum_{c=0}^{C-1}f[r,c]\,e^{-j2\pi\left(\f
 <li>window the image edges first: circular convolution treats the image as periodic, so a brightness jump between opposite edges causes artifacts.</li>
 </ul>
 </div>
-<div class="box practice"><p><a href="../index.html#/problem/3604">3604 2D circular convolution</a> · <a href="../index.html#/problem/3615">3615 highpass and lowpass</a> · <a href="../index.html#/problem/3626">3626 checkerboards</a> · <a href="../index.html#/problem/3635">3635 Tetra</a> · <a href="../index.html#/problem/3651">3651 “003” convolution</a></p></div>
+<div class="box practice"><p><a href="../index.html#/problem/3604">3604 2D circular convolution</a> · <a href="../index.html#/problem/3615">3615 highpass and lowpass</a> · <a href="../index.html#/problem/3626">3626 checkerboards</a> · <a href="../index.html#/problem/3635">3635 Tetra</a> · <a href="../index.html#/problem/3651">3651 “003” convolution</a> · <a href="../index.html#/problem/3802">3802</a> · <a href="../index.html#/problem/3803">3803</a> · <a href="../index.html#/problem/3804">3804 shifted photos</a> · <a href="../index.html#/problem/3805">3805 filtering (rec)</a> · <a href="../index.html#/problem/3835">3835 bars</a> · <a href="../index.html#/problem/3721">3721 HW12 convolution</a></p></div>
 
 <!-- ================================================================ 13 -->
-<h2 id="match"><span class="num">13</span>Matching rules and practice map</h2>
+<h2 id="dct"><span class="num">13</span>The DCT and JPEG (L20)</h2>
+<div class="box key">
+$$X_C[k]=\frac1N\sum_{n=0}^{N-1}x[n]\cos\Big(\frac{\pi k}N\big(n+\tfrac12\big)\Big),\qquad x[n]=X_C[0]+2\sum_{k=1}^{N-1}X_C[k]\cos\Big(\frac{\pi k}N\big(n+\tfrac12\big)\Big).$$
+<p>The DCT is the DFT of the length-$2N$ <b>mirrored</b> signal $x[0..N-1],x[N-1..0]$, so its implied periodic extension has no jump at the edges. Result: real coefficients, and much less energy at high $k$ than the DFT for smooth signals (better compression).</p>
+</div>
+<ul>
+<li>Basis $\phi_k[n]=\cos\big(\frac{\pi k}N(n+\frac12)\big)$: period $2N$; $\phi_k[n+N]=(-1)^k\phi_k[n]$; $\phi_k[N-1-n]=(-1)^k\phi_k[n]$ (even $k$ symmetric, odd $k$ antisymmetric about the middle).</li>
+<li>$\sum_n\phi_k[n]=N\delta[k]$. Orthogonality: $\sum_n\phi_k\phi_l=N$ ($k=l=0$), $\frac N2$ ($k=l\ne0$), 0 otherwise.</li>
+<li>A cosine is a single DCT line only if it is a basis function ($x[N-1]=\pm x[0]$ pattern, phase $\frac{\pi k}{2N}$). $\cos(2\pi n/8)$ is one DFT pair but many DCT values; $\cos(2\pi n/8+\pi/8)$ is the DCT basis $k=2$.</li>
+<li>A time shift changes the DFT only by a phase, but changes DCT values completely ($\delta[n]$ vs $\delta[n-1]$).</li>
+<li>2D DCT: apply the 1D DCT to rows, then columns. All coefficients are real.</li>
+<li><b>Counting real numbers</b>: a real image's DFT has $F[-k]=F^*[k]$; count each conjugate pair once (2 reals), and self-conjugate bins ($k=0$, $\frac N2$) as 1 real.</li>
+</ul>
+<div class="box"><p><b>JPEG</b>: convert to luminance + chrominance (subsample chroma); split into $8\times8$ blocks; 2D DCT each block; divide by a quantization table (coarser at high frequency) and round; zigzag scan; run-length + Huffman code. Artifacts at high compression: blockiness at block edges, ringing near sharp edges.</p></div>
+<div class="box practice"><p><a href="../index.html#/problem/3807">3807 DFT vs DCT matching (rec)</a> · <a href="../index.html#/problem/3836">3836 counting reals</a></p></div>
+
+<!-- ================================================================ 14 -->
+<h2 id="mri"><span class="num">14</span>MRI (L21)</h2>
+<ul>
+<li>Protons precess at the Larmor frequency $\omega=\gamma B$. A magnetic field <b>gradient</b> makes the frequency depend on position, so the received signal at each instant is a sample of the 2D Fourier transform of the (complex) image: the scanner measures $k$-space, and the image is an inverse 2D DFT.</li>
+<li>The image $x[r,c]$ is <b>complex</b>, so $k$-space has <b>no conjugate symmetry</b>: you cannot measure half and fill in the rest.</li>
+<li>Scan time is proportional to the number of $k$-space rows. Fewer samples:
+ <ul>
+ <li>keep only the center (low $|k|$): blurry image;</li>
+ <li>keep every other row or column: aliasing. $\frac12(1\pm(-1)^{k})$ in frequency = the image $\pm$ a copy shifted by half the frame (two overlapping heads);</li>
+ <li>zero the center, keep the outside: edges only (highpass).</li>
+ </ul></li>
+<li>Reading cosine images on a centered $N\times N$ grid: $(k_x,k_y)$ and $(-k_x,-k_y)$ together, plus $(0,0)$ for a gray offset. $k=\frac N2$ is $(-1)^n$ and is its own pair.</li>
+</ul>
+<div class="box practice"><p><a href="../index.html#/problem/3808">3808 MRI recitation</a> · <a href="../index.html#/problem/3837">3837 even columns only</a></p></div>
+
+<!-- ================================================================ 15 -->
+<h2 id="sao"><span class="num">15</span>Synthetic aperture optics (L22)</h2>
+<ul>
+<li>Traveling wave: $\lambda=\frac{2\pi V}{\omega}=\frac Vf$. Standing waves on a string of length $L$ (resonances) when the round-trip time is a whole number of periods.</li>
+<li>Resolution of an aperture of width $D$ is about $\frac\lambda D$ (the far-field pattern is the Fourier transform of the aperture). A larger aperture gives finer angular detail.</li>
+<li><b>Synthetic aperture</b>: combine measurements from several positions or illumination patterns; each measurement samples a different region of the object's Fourier transform, and the inverse transform of the assembled spectrum has the resolution of the large (synthetic) aperture.</li>
+</ul>
+<div class="box practice"><p><a href="../index.html#/problem/3838">3838 wavelength</a></p></div>
+
+<!-- ================================================================ 16 -->
+<h2 id="match"><span class="num">16</span>Matching rules and practice map</h2>
 <div class="grid2">
 <div class="box key">
 <p><b>Matching a signal to its transform</b></p>
@@ -329,13 +374,14 @@ $$F[k_r,k_c]=\frac1{RC}\sum_{r=0}^{R-1}\sum_{c=0}^{C-1}f[r,c]\,e^{-j2\pi\left(\f
 <tr><td>Fall 2023</td><td><a href="../index.html#/problem/3621">P1</a> <a href="../index.html#/problem/3622">P2</a> <a href="../index.html#/problem/3623">P3</a> <a href="../index.html#/problem/3624">P4</a> <a href="../index.html#/problem/3625">P5</a> <a href="../index.html#/problem/3626">P6</a></td></tr>
 <tr><td>Spring 2025</td><td><a href="../index.html#/problem/3631">P1</a> <a href="../index.html#/problem/3632">P2</a> <a href="../index.html#/problem/3633">P3</a> <a href="../index.html#/problem/3634">P4</a> <a href="../index.html#/problem/3635">P5</a> <a href="../index.html#/problem/3636">P6</a></td></tr>
 <tr><td>Review questions</td><td><a href="../index.html#/problem/3651">Q1</a> <a href="../index.html#/problem/3652">Q2</a> <a href="../index.html#/problem/3653">Q3</a> <a href="../index.html#/problem/3654">Q4</a></td></tr>
+<tr><td>Fall 2026 recitations 11–13, lecture questions, HW12</td><td><a href="../index.html#/problem/3801">3801</a>–<a href="../index.html#/problem/3808">3808</a> · <a href="../index.html#/problem/3831">3831</a>–<a href="../index.html#/problem/3838">3838</a> · <a href="../index.html#/problem/3721">3721</a> <a href="../index.html#/problem/3722">3722</a></td></tr>
 <tr><td>Fall 2026 Quiz 2</td><td><a href="../index.html#/problem/3541">P1</a> <a href="../index.html#/problem/3542">P2</a> <a href="../index.html#/problem/3543">P3</a> <a href="../index.html#/problem/3544">P4</a></td></tr>
 </table>
 <p>Every final has a 2D DFT matching problem and a 2D convolution or filtering problem; most have a "related DFTs" problem (shift, flip, modulate, repeat, zero-insert) and a frequency-response problem.</p>
 </div>
 </div>
 <div class="box trap"><p>Watch the conventions: with the $\frac1N$ in the analysis equation, a unit impulse has DFT $\frac1N$, a constant 1 has DFT $\delta[k]$, and circular convolution multiplies DFTs <i>times $N$</i>. Problems that sample a DTFT directly (no $\frac1N$) change these factors; read the definition the problem gives.</p></div>
-<p class="small">Written for grindr from the Fall 2026 6.3000 lectures (L1–L19 handouts), homework 10–11, the review questions, and the past finals.</p>
+<p class="small">Written for grindr from the Fall 2026 6.3000 lectures (L1–L22 handouts), recitations 11–13, homework 10–12, the review questions, and the past finals.</p>
 </div>
 </body>
 </html>

@@ -1,7 +1,8 @@
 // Course structure for MIT 6.3000 Signal Processing, Fall 2026.
 // Lecture titles and order follow the Fall 2026 calendar on sigproc.mit.edu/fall26.
-// Quiz 2 (Tue Nov 10) covered L1-L13 here. The final (Mon Dec 14) covers everything: L1-L19 here,
-// with L14-L19 the post-Quiz 2 lectures (STFT, speech, FFT, 2D Fourier transforms, image filtering).
+// Quiz 2 (Tue Nov 10) covered L1-L13 here. The final (Mon Dec 14) covers everything: L1-L22 here,
+// with L14-L22 the post-Quiz 2 lectures (STFT, speech, FFT, 2D Fourier transforms, image filtering,
+// DCT and JPEG, MRI, synthetic aperture optics).
 // Load this file after course.js.
 (function (root) {
   root.addCourse({
@@ -37,13 +38,16 @@
         { n: 12, title: "Discrete Fourier Transform 1" },
         { n: 13, title: "Discrete Fourier Transform 2 (circular convolution)" },
       ], exam: { id: "quiz2", name: "Quiz 2" } },
-      { name: "After Quiz 2 (final exam): STFT, FFT, 2D Fourier, image filtering", lectures: [
+      { name: "After Quiz 2 (final exam): STFT, FFT, 2D Fourier, image filtering, DCT, MRI", lectures: [
         { n: 14, title: "Short-Time Fourier Transform" },
         { n: 15, title: "Speech" },
         { n: 16, title: "Fast Fourier Transform" },
         { n: 17, title: "2D Fourier Transforms 1" },
         { n: 18, title: "2D Fourier Transforms 2 (2D convolution)" },
         { n: 19, title: "Filtering and Inverse Filtering" },
+        { n: 20, title: "DCT and JPEG" },
+        { n: 21, title: "MRI" },
+        { n: 22, title: "Synthetic Aperture Optics" },
       ] },
     ],
     // The drawn quiz uses single-answer practice problems. The past quizzes are the real

@@ -650,18 +650,248 @@ thread passenger {
     ],
   }] };
 
+  // ================================================================ RISC-V assembly tasks (rvsim.js)
+  const RV = root.RVSim;
+  const asmOrg = { given: 0x100, user: 0x1000 };
+  // Assemble the hidden code (task.given) and the student's code together.
+  function asmBuild(task, src, extra = {}) {
+    const parts = [{ src: task.given || "", org: asmOrg.given, given: true }, { src, org: asmOrg.user }];
+    return RV.assemble(parts, { symbols: task.symbols, builtins: extra.builtins || task.builtins, hosts: extra.hosts || task.hosts });
+  }
+  const regList = (c, regs) => regs.map((r) => `${RV.REG_NAME[r]} = ${c.x[r]}`).join(", ");
+
+  // ---------------- 1703 D: the handler that never moves past the mul
+  const CUR = 0x3000, PS = 0x3100, ARGS = 0x3400;
+  const mulBuiltins = {
+    // stands for the elided "save regs to curProc using mscratch": a1's user value is in mscratch
+    save_regs(c, m) { const ps = m.read(CUR); for (let r = 1; r < 32; r++) m.write(ps + 4 * r, r === 11 ? c.csr.mscratch : c.x[r]); },
+    restore_regs(c, m) { const ps = m.read(CUR); for (let r = 1; r < 32; r++) c.x[r] = m.read(ps + 4 * r); },
+  };
+  function mulHosts(log) {
+    return {
+      emulate_mul(c, m) {
+        const w = c.x[10] >>> 0, ps = c.x[11];
+        if (ps !== m.read(CUR)) violate(`emulate_mul got a1 = ${hex(ps)}; it needs the curProc pointer (${hex(m.read(CUR))}).`);
+        const op = w & 0x7f, f3 = (w >>> 12) & 7, f7 = w >>> 25;
+        if (op !== 0x33 || f3 !== 0 || f7 !== 1) violate(w === (m.read(c.csr.mepc + 4) >>> 0) ? `emulate_mul got a0 = ${hex(w)}: the instruction after the mul, not the mul. a2 was already mepc + 4 when lw a0, 0(a2) read the instruction. Add 4 after the instruction is read.` : `emulate_mul got a0 = ${hex(w)}, which is not a mul instruction. a0 must hold the word of the faulting instruction, loaded from the address in mepc.`);
+        const rd = (w >>> 7) & 31, rs1 = (w >>> 15) & 31, rs2 = (w >>> 20) & 31;
+        const rv = (r) => (r ? m.read(ps + 4 * r) : 0);
+        if (rd) m.write(ps + 4 * rd, Math.imul(rv(rs1), rv(rs2)));
+        log.push(rd);
+        // a called function may change every caller-saved register
+        for (const r of [5, 6, 7, 10, 11, 12, 13, 14, 15, 16, 17, 28, 29, 30, 31]) c.x[r] = 0x0bad0000 + r;
+      },
+      exit(c) { c.halted = true; },
+    };
+  }
+  function runVolume(task, src, [a, b, cc]) {
+    const log = [];
+    const prog = asmBuild(task, src, { hosts: mulHosts(log) });
+    if (!("ex_handler" in prog.symbols)) return { msg: 'Keep the label "ex_handler": the processor jumps there on an exception.' };
+    const m = RV.machine(prog, { trapOps: ["mul"], mtvec: prog.symbols.ex_handler });
+    const c = m.cores[0];
+    m.write(CUR, PS); [a, b, cc].forEach((v, i) => m.write(ARGS + 4 * i, v));
+    const R = RV.rng(a * 31 + b);
+    const init = Array.from({ length: 32 }, (_, r) => (r === 0 ? 0 : (0x1000 * r + Math.floor(R() * 0x1000)) | 0));
+    init[2] = 0x8000; init[1] = prog.symbols.exit; init[10] = ARGS;
+    c.x.set(init); c.pc = prog.symbols.calc_volume;
+    let done;
+    try { done = RV.run(m, c, 3000); }
+    catch (e) { if (e instanceof RV.RunError && c.mode === "user") e.message += " calc_volume got a wrong register value back from ex_handler: the handler must restore every user register."; throw e; }
+    return { m, c, init, done, log, prog };
+  }
+  const traps1703 = (m) => [...new Set(m.traps.map((t) => hex(t.pc)))].join(" and ");
+  const sig = (I) => [I.op, I.rd, I.rs1, I.rs2, I.imm, I.csr, I.name].join(",");
+
+  P[1703] = { tasks: [{
+    id: "d", lang: "asm", title: "(D) Add one instruction to fix ex_handler",
+    note: "Given (hidden): calc_volume at 0x100, the word curProc (a pointer to the ProcState), and emulate_mul. The lines save_regs and restore_regs stand for the elided code that saves and restores the user registers. The test runs calc_volume on a processor without mul, so each mul traps to ex_handler. emulate_mul follows the calling convention: it can change a0–a7 and t0–t6.",
+    symbols: { curProc: CUR },
+    builtins: mulBuiltins, hosts: mulHosts([]),
+    given: `calc_volume:
+    lw a1, 0x0(a0)
+    lw a2, 0x4(a0)
+    mul a3, a1, a2
+    lw a4, 0x8(a0)
+    mul a0, a3, a4
+    ret`,
+    template: `# Add exactly one instruction to fix this handler.
+ex_handler:
+    csrw mscratch, a1     # Reg[mscratch] = a1
+    save_regs             # save regs to curProc using mscratch
+    csrr a2, mepc         # save pc to curProc
+    lw a1, curProc
+    sw a2, 0(a1)
+    lw a0, 0(a2)          # read mul inst. from memory
+    call emulate_mul
+    lw a1, curProc        # restore pc from curProc
+    lw a2, 0(a1)
+    csrw mepc, a2
+    restore_regs          # restore regs from curProc
+    mret                  # return to the user process
+`,
+    tests: [
+      { name: "calc_volume returns (no endless exception loop)", run(src) {
+        const r = runVolume(this.task, src, [3, 5, 7]);
+        if (r.msg) return r.msg;
+        if (!r.done) return `calc_volume never returned: the handler ran ${r.m.traps.length} times for the mul at ${traps1703(r.m)}. The handler returns to the faulting mul, which traps again. The saved pc must point to the instruction after the mul.`;
+        return null;
+      } },
+      { name: "Correct product, and every other register unchanged", run(src) {
+        for (const v of [[3, 5, 7], [-4, 6, 9], [70000, 70000, 3], [0, 12, -1]]) {
+          const r = runVolume(this.task, src, v);
+          if (r.msg) return r.msg;
+          if (!r.done) return `calc_volume(${v.join(", ")}) never returned.`;
+          const [a, b, cc] = v, want = { 10: Math.imul(Math.imul(a, b), cc), 11: a, 12: b, 13: Math.imul(a, b), 14: cc };
+          const x = r.c.x;
+          if (x[10] !== want[10]) return `calc_volume(${v.join(", ")}) returned a0 = ${x[10]}; expected ${want[10]}. Registers: ${regList(r.c, [11, 12, 13, 14])}.`;
+          for (let reg = 1; reg < 32; reg++) {
+            const w = reg in want ? want[reg] : r.init[reg];
+            if (x[reg] !== w) return `After calc_volume(${v.join(", ")}), ${RV.REG_NAME[reg]} = ${hex(x[reg])}; expected ${hex(w)}. The handler must give the user program back all of its registers.`;
+          }
+        }
+        return null;
+      } },
+      { name: "The handler runs once for each mul", run(src) {
+        const r = runVolume(this.task, src, [2, 3, 4]);
+        if (r.msg) return r.msg;
+        return r.m.traps.length === 2 ? null : `The handler ran ${r.m.traps.length} times (for ${traps1703(r.m)}); calc_volume has two mul instructions.`;
+      } },
+      { name: "Exactly one instruction added to the handler", run(src) {
+        const mine = asmBuild(this.task, src).list.filter((I) => !I.given), orig = asmBuild(this.task, this.task.template).list.filter((I) => !I.given);
+        const diff = mine.length - orig.length;
+        if (diff !== 1) return `Your handler has ${mine.length} instructions; the original has ${orig.length}. Add exactly one, and keep the others.`;
+        let k = 0;
+        for (const I of mine) if (k < orig.length && sig(I) === sig(orig[k])) k++;
+        return k === orig.length ? null : `You changed or removed "${orig[k].text}". Keep the original instructions and add one new instruction.`;
+      } },
+    ],
+  }] };
+
+  // ---------------- 1784: Wait and Signal from swap
+  const LOCK = 0x2000, SEM = 0x2100, COUNTER = 0x2200;
+  const SYNC_GIVEN = `# hidden test threads; a0 = address of the semaphore, s0 = loop count
+mutex_thread:
+m_loop:
+    la a0, sem0
+    call Wait
+cs_start:
+    lw s1, counter
+    addi s1, s1, 1
+    sw s1, counter
+cs_end:
+    la a0, sem0
+    call Signal
+    addi s0, s0, -1
+    bnez s0, m_loop
+    j exit
+producer:
+p_loop:
+    la a0, sem1
+p_sig:
+    call Signal
+    addi s0, s0, -1
+    bnez s0, p_loop
+    j exit
+consumer:
+c_loop:
+    la a0, sem1
+    call Wait
+c_got:
+    addi s0, s0, -1
+    bnez s0, c_loop
+    j exit`;
+  // threads: [[label, loops], ...]; sems: initial values of sem0 and sem1
+  function syncRun(task, src, { threads, sems, seed, maxSteps = 60000, onStep }) {
+    const prog = asmBuild(task, src);
+    for (const n of ["Wait", "Signal"]) if (!(n in prog.symbols) || prog.symbols[n] < asmOrg.user) return { msg: `Define the label "${n}".` };
+    const m = RV.machine(prog, { cores: threads.length });
+    m.write(LOCK, 1); m.write(SEM, sems[0]); m.write(SEM + 4, sems[1]);
+    threads.forEach(([label, n], i) => { const c = m.cores[i]; c.pc = prog.symbols[label]; c.x[8] = n; c.x[2] = 0x9000 - 0x400 * i; c.label = label; });
+    const res = RV.runCores(m, { seed, maxSteps, onStep: onStep && ((c, pc, I) => onStep(m, c, pc, I)) });
+    return { m, prog, res };
+  }
+  const where1784 = (m) => m.cores.filter((c) => !c.halted).map((c) => { const I = m.prog.code.get(c.pc); return `core ${c.id} (${c.label}) at ${I ? (I.given ? `"${I.text}" in the test thread` : `line ${I.line} ("${I.text}")`) : hex(c.pc)}`; }).join("; ");
+  const stuck1784 = (r, what) => `${what} did not finish after ${r.res.steps} instructions: ${where1784(r.m)}. A lock is never released, or a thread holds the lock while it waits.`;
+  function syncTest(task, src, opts, check, seeds = 25) {
+    for (let seed = 1; seed <= seeds; seed++) {
+      let r;
+      try { r = syncRun(task, src, Object.assign({ seed }, opts(seed))); }
+      catch (e) { if (e instanceof Violation) return `${e.message} (schedule #${seed})`; throw e; }
+      if (r.msg) return r.msg;
+      const msg = check(r);
+      if (msg) return `${msg} (schedule #${seed})`;
+    }
+    return null;
+  }
+
+  P[1784] = { tasks: [{
+    id: "ws", lang: "asm", title: "Wait(s) and Signal(s) with swap",
+    note: "Write Wait and Signal as functions: the test threads call them with \"call\", and a0 holds the address of the semaphore s. Use t0–t6 as scratch registers and keep ra, sp, and s0–s11 unchanged. The word lock (given) is 1 when free and 0 when held. swap rs1, literal, rd atomically swaps Mem[Reg[rs1] + literal] and Reg[rd]. Several cores run Wait and Signal at the same time, one instruction at a time in a random order.",
+    symbols: { lock: LOCK, sem0: SEM, sem1: SEM + 4, counter: COUNTER },
+    hosts: { exit(c) { c.halted = true; } },
+    given: SYNC_GIVEN,
+    template: `# a0 = address of the semaphore s.  lock: 1 = free, 0 = held.
+Wait:
+    # your code
+    ret
+
+Signal:
+    # your code
+    ret
+`,
+    tests: [
+      { name: "Mutual exclusion: s = 1, four cores increment a shared counter", run(src) {
+        let inside = 0;
+        return syncTest(this.task, src, () => ({ sems: [1, 0], threads: [["mutex_thread", 6], ["mutex_thread", 6], ["mutex_thread", 6], ["mutex_thread", 6]],
+          onStep(m) { const n = m.cores.filter((c) => !c.halted && c.pc >= m.sym("cs_start") && c.pc < m.sym("cs_end")).length; if (n > 1) violate(`${n} cores are in the critical section at the same time: Wait(s) let a core in while s was 0.`); inside = Math.max(inside, n); } }),
+        (r) => {
+          if (!r.res.done) return stuck1784(r, "The cores");
+          const cnt = r.m.read(COUNTER), s = r.m.read(SEM), l = r.m.read(LOCK);
+          if (cnt !== 24) return `counter = ${cnt}; expected 24.`;
+          if (s !== 1) return `At the end s = ${s}; expected 1 (each Wait takes 1, each Signal gives 1 back).`;
+          if (l !== 1) return `At the end lock = ${l}: the lock is still held (1 means free).`;
+          return null;
+        });
+      } },
+      { name: "Counting: s = 2 lets at most two cores in, and two can be in together", run(src) {
+        let best = 0;
+        const msg = syncTest(this.task, src, () => ({ sems: [2, 0], threads: [["mutex_thread", 4], ["mutex_thread", 4], ["mutex_thread", 4], ["mutex_thread", 4]],
+          onStep(m) { const n = m.cores.filter((c) => !c.halted && c.pc >= m.sym("cs_start") && c.pc < m.sym("cs_end")).length; if (n > 2) violate(`${n} cores passed Wait on a semaphore with value 2.`); best = Math.max(best, n); } }),
+        (r) => (!r.res.done ? stuck1784(r, "The cores") : r.m.read(SEM) !== 2 ? `At the end s = ${r.m.read(SEM)}; expected 2.` : null));
+        if (msg) return msg;
+        return best === 2 ? null : "Two cores were never in the section together, but s = 2 should let two in.";
+      } },
+      { name: "Wait blocks while s = 0, and Signal wakes it", run(src) {
+        // a lone consumer must not get past Wait
+        for (let seed = 1; seed <= 3; seed++) {
+          const r = syncRun(this.task, src, { seed, sems: [0, 0], threads: [["consumer", 1]], maxSteps: 3000 });
+          if (r.msg) return r.msg;
+          if (r.m.cores[0].halted) return "Wait(s) returned while s = 0. It must wait until s > 0.";
+          if (r.m.read(SEM + 4) !== 0) return `While Wait waits, s changed to ${r.m.read(SEM + 4)}. Do not decrement s below 0.`;
+        }
+        // producers and consumers: no consumer passes Wait more often than Signal was called
+        return syncTest(this.task, src, () => {
+          const st = { started: 0, got: 0 };
+          return { sems: [0, 0], threads: [["producer", 3], ["producer", 3], ["consumer", 2], ["consumer", 2], ["consumer", 2]],
+            onStep(m, c, pc) { if (pc === m.sym("p_sig")) st.started++; if (c.pc === m.sym("c_got")) { st.got++; if (st.got > st.started) violate(`A consumer passed Wait ${st.got} times, but Signal was called only ${st.started} times.`); } } };
+        }, (r) => (!r.res.done ? stuck1784(r, "The producers and consumers") : r.m.read(SEM + 4) !== 0 ? `At the end s = ${r.m.read(SEM + 4)}; expected 0 (6 signals, 6 waits).` : r.m.read(LOCK) !== 1 ? "At the end the lock is still held." : null));
+      } },
+    ],
+  }] };
+
   // ---------------------------------------------------------------- runner
   function runTask(id, taskIndex, src) {
     const task = P[id].tasks[taskIndex];
     const results = [];
-    // compile once first to report syntax errors clearly
-    try { compileTask(task, src, { hosts: {} }); }
-    catch (e) { if (!(e instanceof CI.CError)) throw e; return [{ name: "Compiles", ok: false, msg: e.message }]; }
+    // compile (or assemble) once first to report syntax errors clearly
+    try { if (task.lang === "asm") asmBuild(task, src); else compileTask(task, src, { hosts: {} }); }
+    catch (e) { if (!(e instanceof CI.CError) && !(e instanceof RV.AsmError)) throw e; return [{ name: task.lang === "asm" ? "Assembles" : "Compiles", ok: false, msg: e.message }]; }
     for (const t of task.tests) {
       const tt = Object.assign({}, t, { task });
       let msg;
       try { msg = tt.run.call(tt, src); }
-      catch (e) { msg = e instanceof CI.CError || e instanceof Violation ? e.message : `Internal error: ${e.message}`; }
+      catch (e) { msg = e instanceof CI.CError || e instanceof Violation || e instanceof RV.AsmError || e instanceof RV.RunError ? e.message : `Internal error: ${e.message}`; }
       results.push({ name: t.name, ok: !msg, msg: msg || "" });
     }
     return results;

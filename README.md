@@ -14,12 +14,14 @@ A course selector in the top bar switches between 6.3700 (probability), 6.191
   syllabus are listed as extras. Problems in parts 1-4 store OCW 6.041SC lecture numbers, and
   `toFall()` in `js/course.js` maps them to the Fall 2026 order (the limit theorems come before the
   Bernoulli/Poisson processes this term).
-- 6.3700 course materials (`js/problems-6370-real.js`, 61 problems): the Fall 2026 Quiz 2 with the
-  official solutions, the Quiz 2 review, Problem Set 7, Recitations 14-18, Problem Sets 8-9, and
-  the Fall 2023 and Fall 2024 finals (the Quiz 2 and both finals are also timed exams). PS8, PS9,
-  the finals, and the recitations whose solutions only cite the textbook had no posted answers;
-  those answers were worked out here and checked by simulation, and the source label says so.
-  Answers with symbols are checked at stated parameter values.
+- 6.3700 course materials (`js/problems-6370-real.js`, 79 problems): the Fall 2026 Quiz 2 with the
+  official solutions, the Quiz 2 review, Problem Set 7, Recitations 14-23, Problem Sets 8-10, a
+  Lecture 20 example, and the Fall 2023 and Fall 2024 finals (the Quiz 2 and both finals are also
+  timed exams). The PS8 and PS9 keys were compared with the official solutions (one PS9 key was
+  fixed). The Fall 2023 and Fall 2024 final keys match the official solutions (posted Dec 11).
+  The recitations whose solutions only cite the textbook had no posted answers; those answers were
+  worked out here and checked by simulation or exact
+  computation, and the source label says so. Answers with symbols are checked at stated values.
 - A 6.191 (MIT Computation Structures, Fall 2026) course view with 259 problems for Quiz 2
   (L7-L15: Minispec sequential circuits, pipelining, design tradeoffs, RISC-V assembly, the
   RISC-V processor, memory hierarchy, caches, pipelined processors, hazards), plus L6 timing review.
@@ -49,6 +51,10 @@ A course selector in the top bar switches between 6.3700 (probability), 6.191
   `js/code-6191.js` holds each problem's template, hidden setup, and tests (correct values, ready-bit
   polling, little-endian bytes, deadlock, lost updates, capacity limits, cache misses and cycles).
   `scripts/check-code-6191.js` checks that the official solutions pass and that common mistakes fail.
+- RISC-V assembly tasks for 1703 D (the one-instruction handler fix) and 1784 (Wait and Signal from
+  `swap`). `js/rvsim.js` is an RV32IM assembler and simulator with CSRs, `mret`, traps, `swap` and
+  `amoswap.w`, and several cores that run one instruction at a time in a random order. One source
+  line is one 4-byte instruction; loads and stores accept an absolute label (`lw a1, curProc`).
 - 6.191 generated drills (the Drills tab). Each drill makes a new problem from a random seed, and
   the link keeps the seed. There are 13 types: pipeline diagrams for a loop (a past-quiz loop or a
   randomly generated one; fill in the grid and the bypass row, under random bypass paths, branch
@@ -93,14 +99,18 @@ A course selector in the top bar switches between 6.3700 (probability), 6.191
   `scripts/check-drills-6300.js` checks the drills by numerical integration, direct sums, DFT
   products, ODE simulation, time-domain simulation of modulators, numerical Fourier transforms,
   and numeric tests of all six properties of every system in the table. A Quiz 2 formula sheet is in `formula-sheet-6.3000.html`.
-- 6.3000 final exam material (the final is on Mon Dec 14 and covers L1-L19): the Fall 2026 Quiz 2,
+- 6.3000 final exam material (the final is on Mon Dec 14 and covers L1-L22): the Fall 2026 Quiz 2,
   the Spring 2022, Fall 2022, Fall 2023, and Spring 2025 finals (`js/problems-6300-final.js`), the
   final review questions, and Homework 10-11 (`js/problems-6300-hw.js`). Figures are converted from
   the official PDFs into SVG (vector paths and text; pixel grids as pixel-exact PNGs) in
   `js/figs-6300-final.js`, `js/figs-6300-review.js`, and `js/figs-6300-hw.js`; photos and
-  spectrograms are re-encoded images. HW11 had no posted solutions: its 11x11 phase-matching
-  answers come from computing each DFT and matching every cell of every panel, and the other
-  answers from computation or reasoning given in the solution. The list has a Homework source.
+  spectrograms are re-encoded images. The HW11 keys match the official solutions. The list has a
+  Homework source.
+- 6.3000 material after Quiz 2 (`js/problems-6300-late.js`, figures in `js/figs-6300-rec.js`):
+  recitations 11A-13B (ids 3801-3808, source "Recitation"), the lecture "Check Yourself" questions
+  of L14-L22 (3831-3838, source "Lecture question"), and the new HW12 problems (3721-3722). Answers
+  come from the recitation answer slides, the lecture slides, and the HW12 solutions. A text part
+  with `pairs: true` is graded as an unordered set of integer pairs such as "(0,1), (0,-1), (0,0)".
 - Study guides in `notes/` (index at `notes/index.html`): `6191-quiz3.html`, `6370-final.html`,
   `6300-final.html`. Each has concepts, formulas (KaTeX), worked examples, traps, inline SVG
   diagrams, and links to the matching practice problems. A course lists its guides in

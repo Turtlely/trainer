@@ -24,7 +24,7 @@
     term: "Fall 2026",
     source: "https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/",
     blurb: `Problems sorted by lecture. Lecture numbers and titles follow the Fall 2026 calendar
-      (L20-L23 are scheduled for Nov 30-Dec 9). Quiz 2 (Nov 4) covered L1-13 and PS1-7.
+      Quiz 2 (Nov 4) covered L1-13 and PS1-7. The final covers everything (L1-L23).
       The past finals (Fall 2023, Fall 2024) and the Fall 2026 Quiz 2 are timed exams below.
       Readings refer to Bertsekas &amp; Tsitsiklis, <i>Introduction to Probability</i>, 2nd ed.`,
     reading: { prefix: "B&T", title: "Bertsekas & Tsitsiklis, 2nd ed." },

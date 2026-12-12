@@ -365,7 +365,9 @@ The client calls [[calc_volume]] a hundred times in a loop. How many times is th
 
 @fig q3sp25-p3c
 
-**(D)** [[addi a2, a2, 4]], either right after [[csrr a2, mepc]] or right before [[csrw mepc, a2]].
+**(D)** [[addi a2, a2, 4]], right before [[csrw mepc, a2]].
+
+The official key also accepts the place right after [[csrr a2, mepc]]. That place does not work: [[lw a0, 0(a2)]] then reads the instruction after the [[mul]], so [[emulate_mul]] gets the wrong instruction. The code editor's RISC-V simulator shows this.
 
 **(E)** **Twice.** Each call replaces the faulting instruction with [[sll x0, x1, x2]] (a nop). After both [[mul]] instructions are replaced, the handler is never called again (the program gives wrong results, but it does not trap).`,
   };

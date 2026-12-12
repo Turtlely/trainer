@@ -149,7 +149,7 @@
   // index; a submission without a part (a single answer, or "mark solved") solves the problem.
   const solvedBy = (p, subs) => subs.some((s) => s.result === "correct" && s.part === undefined)
     || !!(p && p.parts && p.parts.length && p.parts.every((_, i) => subs.some((s) => s.part === i && s.result === "correct")));
-  const SOURCES = { quiz: "Past quiz", worksheet: "Worksheet", homework: "Homework", practice: "Written practice" };
+  const SOURCES = { quiz: "Past quiz", worksheet: "Worksheet", homework: "Homework", recitation: "Recitation", lecture: "Lecture question", practice: "Written practice" };
   const srcOf = (p) => p.real || "practice";
   const HAS_REAL = PROBLEMS.some((p) => p.real);
   const srcPill = (p) => (p.real ? `<span class="pill src-pill src-${p.real}">${SOURCES[p.real]}</span>` : "");
@@ -479,6 +479,8 @@
   // Text parts of official problems (plot letters, Yes/No, "f0*f2"): case, spaces, and
   // separators are ignored, and the order of the tokens does not matter.
   // A part with ordered: true keeps the token order (for example cache states "M I I S").
+  // A set of integer pairs such as "(0,1), (0,-1), (0,0)" (order and spacing ignored, signs kept), or "none".
+  const pairSet = (s) => { const t = String(s).replace(/[−–]/g, "-"); const ps = t.match(/\(\s*[+-]?\d+\s*,\s*[+-]?\d+\s*\)/g); if (!ps) return /none/i.test(t) ? "none" : "?" + t; return [...new Set(ps.map((p) => p.replace(/[\s+()]/g, "")))].sort().join(";"); };
   const partToks = (s, ordered) => { const t = String(s).toLowerCase().replace(/can'?t tell/g, "canttell").match(/[a-z]*\d+|[a-z]+/g) || []; return (ordered ? t : t.sort()).join(","); };
 
   // ---- code tasks: write C or semaphore code in the browser and run tests (js/code-6191.js)
@@ -487,7 +489,7 @@
     const tasks = codeTasks(p), r = rec(p.id);
     if (!tasks) return "";
     return `<div class="code-tasks">
-      <p class="muted small">Write the code below and press <b>Run tests</b> (or Ctrl+Enter). Your code runs on a C interpreter (32-bit ints and pointers, little-endian bytes, structs without padding). Semaphore code runs as threads under thousands of random interleavings. Your code is saved in this browser.</p>
+      <p class="muted small">Write the code below and press <b>Run tests</b> (or Ctrl+Enter). ${tasks.some((t) => t.lang === "asm") ? "Your code runs on a RISC-V simulator (RV32IM with CSRs; comments start with # or //). Code for several cores runs under many random interleavings, one instruction at a time." : "Your code runs on a C interpreter (32-bit ints and pointers, little-endian bytes, structs without padding). Semaphore code runs as threads under thousands of random interleavings."} Your code is saved in this browser.</p>
       ${tasks.map((t, i) => `<div class="code-task" data-task="${i}">
         <div class="code-head"><b>${esc(t.title)}</b><span class="code-badge" id="codeBadge${i}">${r.codePass && r.codePass[t.id] ? "✓ all tests passed" : ""}</span></div>
         ${t.note ? `<p class="muted small code-note">${inlineCode(t.note)}</p>` : ""}
@@ -561,7 +563,7 @@
   function realAnswerBox(p) {
     const r = rec(p.id);
     const rows = p.parts.map((q, i) => `
-      <div class="part-row ${partDone(r, i) ? "ok" : ""}" data-part="${i}">
+      <div class="part-row ${partDone(r, i) ? "ok" : ""} ${q.pairs ? "wide" : ""}" data-part="${i}">
         <label for="part${i}">${inlineCode(q.q)}</label>
         <input id="part${i}" class="answer-input part-input" autocomplete="off" spellcheck="false"
           placeholder="${partDone(r, i) ? "Correct ✓" : q.accept ? q.hint || "text" : q.tol === 0 ? "exact" : "number or fraction"}" />
@@ -596,7 +598,8 @@
         const s = inp.value.trim();
         if (!s) return;
         let v, result;
-        if (q.accept) { v = s; result = q.accept.some((a) => partToks(a, q.ordered) === partToks(s, q.ordered)) ? "correct" : "wrong"; }
+        if (q.pairs) { v = s; result = q.accept.some((a) => pairSet(a) === pairSet(s)) ? "correct" : "wrong"; }
+        else if (q.accept) { v = s; result = q.accept.some((a) => partToks(a, q.ordered) === partToks(s, q.ordered)) ? "correct" : "wrong"; }
         else {
           try { v = Expr.evaluate(s); } catch (err) { bad = `${q.q}: ${err.message}`; return; }
           const rs = (q.anyOf || [q.answer]).map((a) => Expr.compare(v, Expr.evaluate(a), q.tol));
