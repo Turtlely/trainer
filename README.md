@@ -104,6 +104,13 @@ A course selector in the top bar switches between 6.3700 (probability), 6.191
   signal at two widths in each set; and "how does the transform change": a signal and its
   transform before one change, then a choice of 5 plots on the same scales for the new transform
   (or, for some CT questions, the new signal). Text grid answers may list synonyms with `|`.
+  Six harder 2D drills (`js/drills-6300-2d.js`) follow past final problems: plaids (find the
+  image from a small real 2D DFT), the mystery rectangle (size and angle from the zeros of its
+  DFT), combining a letter image with checkerboards, stripes, and impulse pairs by × and ⊛,
+  pluses and minuses (shifted copies share a DFT panel), a synthetic photo and edited copies
+  (shift, rotate, mirror, blur, edges, stripes, zoom, checkerboard) against log-scale DFTs, and
+  DFT edits (real part, conjugate, DC removed, filters, phase removed) in the HW12 "Cats" style.
+  The checker verifies them with direct O(N^4) transforms and spatial-domain identities.
   `scripts/check-drills-6300.js` checks the drills by numerical integration, direct sums, DFT
   products, ODE simulation, time-domain simulation of modulators, numerical Fourier transforms,
   and numeric tests of all six properties of every system in the table. A Quiz 2 formula sheet is in `formula-sheet-6.3000.html`.

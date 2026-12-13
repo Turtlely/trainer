@@ -7,7 +7,7 @@
 //    additivity, homogeneity, and time invariance.
 // Run: node scripts/check-drills-6300.js
 const path = require("path");
-for (const f of ["expr.js", "fig.js", "drills-6300.js", "drills-6300-ft.js"]) require(path.join(__dirname, "..", "js", f));
+for (const f of ["expr.js", "fig.js", "drills-6300.js", "drills-6300-ft.js", "drills-6300-2d.js"]) require(path.join(__dirname, "..", "js", f));
 const D = globalThis.Drills6300, Expr = globalThis.Expr, FIGS = globalThis.FIGS;
 let fails = 0;
 const val = (s) => Expr.evaluate(String(s));
@@ -31,7 +31,7 @@ for (const type of Object.keys(D.DRILLS)) {
       for (const g of p.grids) {
         if (g.answer.length !== g.rowLabels.length || g.answer.some((r) => r.length !== g.colLabels.length)) throw new Error("grid shape");
         if (g.kind === "text" && /match|DFT|Fourier/i.test(p.title) && !/System/.test(p.title)) {
-          for (const r of g.answer) for (const lab of r) if (!figs.includes(`>${lab}</text>`)) throw new Error(`label ${lab} not in figures`);
+          for (const r of g.answer) for (const lab of r) if (lab !== "X" && !g.answer.flat().some((a) => a.includes("|")) && !figs.includes(`>${lab}</text>`)) throw new Error(`label ${lab} not in figures`);
         }
         if (g.kind === "value") for (const r of g.answer) for (const v of r) if (v !== "" && !Number.isFinite(val(v))) throw new Error("grid value " + v);
       }
@@ -520,5 +520,100 @@ run("s_ftscale", 300, (p) => {
     if (q.options.length < 4) return `Q${i + 1}: fewer than 4 options`;
   }
   if (/\\pi[a-zA-Z]|\{-1[|t]/.test(p.statement + p.solution)) return "bad TeX";
+});
+// 7. Harder 2D drills (js/drills-6300-2d.js), checked with direct O(N^4) transforms written here.
+const md7 = (a, N) => ((a % N) + N) % N;
+function dftDirect(re, im, N, sign) { // sum x e^{sign j 2pi (k r + l c)/N}, origin at index 0
+  const or = new Float64Array(N * N), oi = new Float64Array(N * N);
+  for (let k = 0; k < N; k++) for (let l = 0; l < N; l++) {
+    let sr = 0, si = 0;
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) { const xr = re[r * N + c], xi = im ? im[r * N + c] : 0; if (!xr && !xi) continue; const a = (sign * 2 * Math.PI * ((k * r + l * c) % N)) / N, co = Math.cos(a), s = Math.sin(a); sr += xr * co - xi * s; si += xr * s + xi * co; }
+    or[k * N + l] = sr; oi[k * N + l] = si;
+  }
+  return { re: or, im: oi };
+}
+const rollC = (a, N) => { const o = new Float64Array(N * N); for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) o[md7(r + N / 2, N) * N + md7(c + N / 2, N)] = a[r * N + c]; return o; };
+const n01 = (a) => { let lo = Infinity, hi = -Infinity; for (const v of a) { lo = Math.min(lo, v); hi = Math.max(hi, v); } const s = hi - lo > 1e-9 * Math.max(1, Math.abs(hi)) ? hi - lo : 0; return Array.from(a, (v) => (s ? (v - lo) / s : 0.5)); };
+const mdiff = (a, b) => { let m = 0; for (let i = 0; i < a.length; i++) { const d = Math.abs(a[i] - b[i]); if (!(d <= m)) m = Number.isNaN(d) ? Infinity : d; } return m; };
+const smax = (a) => { let m = 0; for (const v of a) m = Math.max(m, Math.abs(v)); return Array.from(a, (v) => v / m); };
+run("s_2dplaid", 200, (p) => {
+  let qi = 0;
+  for (const [i, pl] of p._.plaids.entries()) {
+    const f = dftDirect(pl.F, null, 12, 1); // synthesis without 1/144
+    if (mdiff(f.im, new Float64Array(144)) > 1e-6) return `plaid ${i + 1}: f not real`;
+    const at = (r, c) => f.re[md7(r, 12) * 12 + md7(c, 12)];
+    let nz = 0; for (const v of f.re) if (Math.abs(v) > 1e-6) nz++;
+    if (new Set(pl.F.map((v) => Math.round(v * 1e6))).size > 4) return `plaid ${i + 1}: more than 4 gray levels`;
+    for (; qi < p.parts.length && p.parts[qi].q.startsWith(`Plaid ${i + 1}`); qi++) {
+      const q = p.parts[qi], m = q.q.match(/\[(-?\d+),(-?\d+)\]/);
+      const want = m ? at(+m[1], +m[2]) : nz;
+      if (Math.abs(want - Number(q.answer)) > 1e-6) return `${q.q}: ${q.answer} vs ${want}`;
+    }
+  }
+});
+run("s_2dmystery", 40, (p) => {
+  const { N, L, S, th, f } = p._;
+  let A = 0, mr = 0, mc = 0; for (let i = 0; i < N * N; i++) { A += f[i]; }
+  if (Math.abs(A - L * S) > 0.03 * L * S) return `area ${A} vs ${L * S}`;
+  let srr = 0, scc = 0, src = 0;
+  for (let i = 0; i < N * N; i++) { if (!f[i]) continue; const r = md7(Math.floor(i / N) + N / 2, N) - N / 2, c = md7(i % N + N / 2, N) - N / 2; srr += f[i] * r * r; scc += f[i] * c * c; src += f[i] * r * c; mr += f[i] * r; mc += f[i] * c; }
+  if (Math.abs(mr) > 1e-6 * A + 0.5 || Math.abs(mc) > 0.5) return "not centered";
+  const ang = (((Math.atan2(-2 * src, scc - srr) / 2) * 180) / Math.PI + 180) % 180; // long axis, counterclockwise from +c with up = -r
+  if (Math.min(Math.abs(ang - th), 180 - Math.abs(ang - th)) > 3) return `angle ${ang} vs ${th}`;
+  const ansAng = p.grids[0].answer[0][0].split("|")[0];
+  if (+ansAng !== th || Math.abs(+p.parts[0].answer - L / 10) > 1e-9 || Math.abs(+p.parts[1].answer - S / 10) > 1e-9) return "answers";
+});
+run("s_2dcombine", 6, (p) => {
+  const { N, f, m, rows, shown } = p._, K = D._2d.KERN;
+  for (const row of rows) {
+    const k = K.find((x) => x.id === row.k);
+    let h = new Float64Array(N * N);
+    if (k.space) { for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) h[r * N + c] = k.space(r, c, m, N); }
+    else { const re = new Float64Array(N * N), im = new Float64Array(N * N); for (let a = 0; a < N; a++) for (let b = 0; b < N; b++) { const v = k.freq(a, b, m, N); if (Array.isArray(v)) { re[a * N + b] = v[0]; im[a * N + b] = v[1]; } else re[a * N + b] = v; } const x = dftDirect(re, im, N, 1); if (mdiff(x.im, new Float64Array(N * N)) > 1e-6) return `kernel ${k.id} not real`; h = x.re; }
+    let y = new Float64Array(N * N);
+    if (row.op === "×") y = y.map((_, i) => f[i] * h[i]);
+    else { const nzF = []; for (let i = 0; i < N * N; i++) if (f[i]) nzF.push(i); for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) { let v = 0; for (const i of nzF) v += f[i] * h[md7(r - Math.floor(i / N), N) * N + md7(c - (i % N), N)]; y[r * N + c] = v; } }
+    const want = n01(y), got = shown[row.a.charCodeAt(0) - 65];
+    if (!got || mdiff(want, got.n) > 1e-6) return `${row.op} ${row.k}: image ${row.a} is wrong`;
+    for (const [i, s] of shown.entries()) if (LETTER(i) !== row.a && mdiff(want, s.n) < 0.05) return `${row.op} ${row.k}: image ${LETTER(i)} is too close`;
+  }
+});
+function LETTER(i) { return String.fromCharCode(65 + i); }
+run("s_2dpm", 30, (p) => {
+  const { N, items, panels } = p._;
+  for (const [i, f] of items.entries()) {
+    const X = dftDirect(f, null, N, -1), M = smax(Array.from(X.re, (v, j) => Math.hypot(v, X.im[j])));
+    const lab = p.grids[0].answer[i][0];
+    for (const q of panels) { const d = mdiff(M, q.M); if (q.label === lab && d > 1e-9) return `f${i + 1}: panel ${lab} is not its DFT`; if (q.label !== lab && d < 0.1) return `f${i + 1}: panel ${q.label} too close`; }
+  }
+});
+run("s_2dscene", 3, (p) => {
+  const { N, items, panels } = p._;
+  for (const [i, f] of items.entries()) {
+    const X = dftDirect(f, null, N, -1), M = smax(Array.from(X.re, (v, j) => Math.hypot(v, X.im[j]))), V = M.map((v) => Math.log10(1 + 1000 * v) / 3);
+    const lab = p.grids[0].answer[i][0];
+    for (const q of panels) { const d = mdiff(V, q.view); if (q.label === lab && d > 1e-6) return `g${i + 1}: panel ${lab} is not its DFT`; if (q.label !== lab && d < 0.02) return `g${i + 1}: panel ${q.label} too close`; }
+  }
+});
+run("s_2dedit", 4, (p) => {
+  const { N, f, asked, ans, shown } = p._;
+  const flip = (a) => Array.from(a, (_, i) => a[md7(-Math.floor(i / N), N) * N + md7(-(i % N), N)]);
+  const rollBy = (a, dr, dc) => Array.from(a, (_, i) => a[md7(Math.floor(i / N) - dr, N) * N + md7((i % N) - dc, N)]);
+  const mean = f.reduce((a, b) => a + b, 0) / (N * N), fl = flip(f);
+  const X = dftDirect(f, null, N, -1); X.re = X.re.map((v) => v / (N * N)); X.im = X.im.map((v) => v / (N * N));
+  const band = (keepLow) => { const ok = (k) => Math.min(k, N - k) <= 6; const re = X.re.map((v, i) => ((ok(Math.floor(i / N)) && ok(i % N)) === keepLow ? v : 0)), im = X.im.map((v, i) => ((ok(Math.floor(i / N)) && ok(i % N)) === keepLow ? v : 0)); return dftDirect(re, im, N, 1).re; };
+  const want = {
+    re: f.map((v, i) => (v + fl[i]) / 2), jim: f.map((v, i) => (v - fl[i]) / 2), dc0: f.map((v) => v - mean), neg: f.map((v) => -v), negac: f.map((v) => -v + 2 * mean),
+    conj: fl, alt: rollBy(f, N / 2, N / 2), sh: rollBy(f, 8, 0), low: null, high: null, abs: null,
+  };
+  for (const [i, a] of asked.entries()) {
+    if (a.id === "im" || a.id === "one0") { if (ans[i] !== "X" || !a.complex) return `${a.id} should be X`; continue; }
+    if (ans[i] === "X") return `${a.id} marked complex`;
+    let w = want[a.id];
+    if (a.id === "low") w = band(true); if (a.id === "high") w = band(false);
+    if (a.id === "abs") w = dftDirect(X.re.map((v, j) => Math.hypot(v, X.im[j])), null, N, 1).re;
+    const got = shown[ans[i].charCodeAt(0) - 65];
+    if (mdiff(w, got) > 1e-6) return `${a.id}: image ${ans[i]} is wrong (${mdiff(w, got)})`;
+  }
 });
 process.exit(fails ? 1 : 0);
