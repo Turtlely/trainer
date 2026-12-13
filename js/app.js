@@ -1254,7 +1254,8 @@
   function gradeCell(g, r, c, s) {
     const want = g.answer[r][c];
     if (g.kind === "value") return want === "" ? s.trim() === "" : s.trim() !== "" && sameTxt(s, want);
-    return s.trim() !== "" && sameTxt(s.replace(/^bubble$/i, "NOP"), want);
+    // A text answer may list synonyms separated by "|" (for example "wider|out").
+    return s.trim() !== "" && String(want).split("|").some((w) => sameTxt(s.replace(/^bubble$/i, "NOP"), w));
   }
 
   // Progress-page section for drills. Attempts before the per-attempt log existed count only in

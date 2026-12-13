@@ -55,7 +55,7 @@
   // unless the panel sets ylab.
   function panel(p, x0, y0, w, h) {
     const [lo, hi] = p.yrange || (() => { const m = Math.max(1e-9, ...p.ys.map(Math.abs)); return Math.min(...p.ys) < -1e-9 ? [-m, m] : [0, m]; })();
-    const xmin = Math.min(...p.xs), xmax = Math.max(...p.xs);
+    const xmin = p.xrange ? p.xrange[0] : Math.min(...p.xs), xmax = p.xrange ? p.xrange[1] : Math.max(...p.xs);
     const L = p.padL || 22; // left margin (room for y labels)
     const X = (x) => x0 + L + ((x - xmin) / (xmax - xmin || 1)) * (w - L - 12);
     const Y = (y) => y0 + 14 + (1 - (y - lo) / (hi - lo || 1)) * (h - 34);
@@ -1307,7 +1307,7 @@ $x[n]$: ${x.map((v, n) => `$x[${n}]=${nice(v)}$`).join(", ")}.`,
     s_facts: { name: "True or false", blurb: "Quick checks on transform properties, LTI systems, sampling, and the DFT.", gen: facts },
   };
   function generate(type, seed) { figSeq = 0; return Object.assign({ type, seed }, DRILLS[type].gen(rng(seed))); }
-  const intro = "Each drill makes a new problem from a random seed, for 6.3000 Quiz 2 (everything up to Oct 29 and HW8). The matching drills draw their plots from the actual transforms, like the matching problems on past quizzes. Conventions follow 6.3000: Fourier series and DFT analysis carry 1/T or 1/N. Enter numbers or expressions such as 1/pi, sqrt(2)/2, or -3/8. The link of a drill keeps its seed.";
+  const intro = "Each drill makes a new problem from a random seed, for the 6.3000 final (Quiz 2 material plus four final drills: 2D DFT matching with patterns and with squares, transform shapes, and how a transform changes). The matching drills draw their plots from the actual transforms, like the matching problems on past quizzes. Conventions follow 6.3000: Fourier series and DFT analysis carry 1/T or 1/N. Enter numbers or expressions such as 1/pi, sqrt(2)/2, or -3/8. The link of a drill keeps its seed.";
 
   root.Drills6300 = { DRILLS, generate, rng, intro, _dft: dft, _systems: SYSTEMS, _panels: panels, _cabs: cabs };
 })(typeof window !== "undefined" ? window : globalThis);

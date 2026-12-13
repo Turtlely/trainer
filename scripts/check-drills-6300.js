@@ -7,7 +7,7 @@
 //    additivity, homogeneity, and time invariance.
 // Run: node scripts/check-drills-6300.js
 const path = require("path");
-for (const f of ["expr.js", "fig.js", "drills-6300.js"]) require(path.join(__dirname, "..", "js", f));
+for (const f of ["expr.js", "fig.js", "drills-6300.js", "drills-6300-ft.js"]) require(path.join(__dirname, "..", "js", f));
 const D = globalThis.Drills6300, Expr = globalThis.Expr, FIGS = globalThis.FIGS;
 let fails = 0;
 const val = (s) => Expr.evaluate(String(s));
@@ -425,5 +425,78 @@ run("s_idft", 300, (p) => {
   }
   if (!p.grids[0].answer[0].every((s) => /^-?\d+(\/\d+)?$/.test(s))) return "non-rational grid value";
   if (!near(xs.reduce((s, v) => s + v, 0), val(p.parts[0].answer))) return "sum";
+});
+// 6a. 2D DFT matching: a direct O(N^4) 2D DFT of each image must equal the panel its answer names,
+//     and differ clearly from every other panel.
+for (const type of ["s_2dpat", "s_2dsq"]) run(type, 12, (p) => {
+  const { N, items, panels } = p._;
+  for (let i = 0; i < items.length; i++) {
+    const f = items[i], mag = new Float64Array(N * N); let mx = 0;
+    for (let kr = 0; kr < N; kr++) for (let kc = 0; kc < N; kc++) {
+      let re = 0, im = 0;
+      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) { const v = f[r * N + c]; if (!v) continue; const th = (-2 * Math.PI * (kr * r + kc * c)) / N; re += v * Math.cos(th); im += v * Math.sin(th); }
+      const m = Math.hypot(re, im); mag[((kr + N / 2) % N) * N + ((kc + N / 2) % N)] = m; if (m > mx) mx = m;
+    }
+    for (let j = 0; j < mag.length; j++) mag[j] /= mx;
+    const lab = p.grids[0].answer[i][0];
+    for (const q of panels) {
+      let d = 0; for (let j = 0; j < mag.length; j++) d = Math.max(d, Math.abs(mag[j] - q.mag[j]));
+      if (q.label === lab && d > 1e-9) return `f${i}: panel ${lab} is not its DFT`;
+      if (q.label !== lab && d < 0.1) return `f${i}: panel ${q.label} is too close to ${lab}`;
+    }
+  }
+});
+
+// 6b. Transform shapes: every CT family with an integrable signal against a numerical Fourier integral,
+//     every finite or decaying DT family against a direct DTFT sum, and the answer letters against the data.
+{
+  const T = D._ft;
+  let bad = 0;
+  const ws = [0, 0.7, 2.1, 5.3, 9.9];
+  for (const [n, fam] of Object.entries(T.CT)) for (const p of fam.ps) {
+    const s = fam.sig(p), X = fam.ft(p);
+    if (!X.line) continue;
+    for (const w of ws) {
+      let re = 0, im = 0;
+      if (s.imp) s.imp.forEach(([t, a]) => { re += a * Math.cos(w * t); im -= a * Math.sin(w * t); });
+      else if (["rect", "tri", "gauss", "dexp", "cexp", "rectcos"].includes(n)) {
+        const M = 400000, L = 40; for (let i = 0; i < M; i++) { const t = -L + ((i + 0.5) * 2 * L) / M, v = s.line(t); re += v * Math.cos(w * t); im -= v * Math.sin(w * t); }
+        re *= (2 * L) / M; im *= (2 * L) / M;
+      } else continue;
+      const got = fam.abs ? Math.hypot(re, im) : re, want = X.line(w);
+      if (!fam.abs && Math.abs(im) > 1e-3) { if (bad++ < 4) console.log(`FAIL CT ${n}(${p}) not real at ${w}`); }
+      if (Math.abs(got - want) > 2e-3 * Math.max(1, Math.abs(want))) { if (bad++ < 4) console.log(`FAIL CT ${n}(${p}) at w=${w}: ${got} vs ${want}`); }
+    }
+  }
+  for (const [n, fam] of Object.entries(T.DT)) for (const p of fam.ps) {
+    const X = fam.ft(p); if (!X.line) continue;
+    let xs; // [n, value] samples
+    if (n === "geo") xs = Array.from({ length: 400 }, (_, k) => [k, p ** k]);
+    else if (n === "dgauss") xs = Array.from({ length: 121 }, (_, k) => [k - 60, Math.exp(-((k - 60) ** 2) / (2 * p * p))]);
+    else if (n === "dsinc") continue; // not absolutely summable
+    else xs = fam.sig(p).imp;
+    for (const w of [0, 0.4, 1.1, 2.5, 3.1]) {
+      let re = 0, im = 0; xs.forEach(([k, v]) => { re += v * Math.cos(w * k); im -= v * Math.sin(w * k); });
+      const got = fam.abs ? Math.hypot(re, im) : re, want = X.line(w);
+      if (Math.abs(got - want) > 1e-6 * Math.max(1, Math.abs(want))) { if (bad++ < 4) console.log(`FAIL DT ${n}(${p}) at W=${w}: ${got} vs ${want}`); }
+    }
+  }
+  report("transform shapes vs numerical transforms", bad);
+}
+run("s_ftshape", 300, (p) => {
+  const { ct, items, answer, order } = p._, FAM = ct ? D._ft.CT : D._ft.DT;
+  const key = (it) => (FAM[it.n].key ? FAM[it.n].key(it.p) : `${it.n}:${it.p}`);
+  for (let i = 0; i < items.length; i++) { const o = order[answer[i].charCodeAt(0) - 65]; if (!o || key(o) !== key(items[i])) return `x${i}`; }
+  if (new Set(order.map(key)).size !== order.length) return "duplicate panels";
+  if (/\\pi[a-zA-Z]|-1[|t]/.test(p.statement + p.solution)) return "bad TeX (\\pi glued to a letter, or a coefficient 1)";
+  if (!items.some((a, i) => items.some((b, j) => i !== j && a.n === b.n && a.p !== b.p))) return "no same-family pair";
+});
+run("s_ftscale", 300, (p) => {
+  const ans = p.grids[0].answer;
+  for (let i = 0; i < ans.length; i++) {
+    const { g, h } = p._.rows[i], s = ans[i][0].split("|")[0], t = ans[i][1].split("|")[0];
+    if (s !== (Math.abs(g - 1) < 1e-9 ? "same" : g > 1 ? "wider" : "narrower")) return `row ${i + 1} spread`;
+    if (t !== (Math.abs(h - 1) < 1e-9 ? "same" : h > 1 ? "higher" : "lower")) return `row ${i + 1} height`;
+  }
 });
 process.exit(fails ? 1 : 0);

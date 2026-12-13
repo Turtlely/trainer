@@ -14,9 +14,9 @@ A course selector in the top bar switches between 6.3700 (probability), 6.191
   syllabus are listed as extras. Problems in parts 1-4 store OCW 6.041SC lecture numbers, and
   `toFall()` in `js/course.js` maps them to the Fall 2026 order (the limit theorems come before the
   Bernoulli/Poisson processes this term).
-- 6.3700 course materials (`js/problems-6370-real.js`, 79 problems): the Fall 2026 Quiz 2 with the
-  official solutions, the Quiz 2 review, Problem Set 7, Recitations 14-23, Problem Sets 8-10, a
-  Lecture 20 example, and the Fall 2023 and Fall 2024 finals (the Quiz 2 and both finals are also
+- 6.3700 course materials (`js/problems-6370-real.js`, 81 problems): the Fall 2026 Quiz 2 with the
+  official solutions, the Quiz 2 review, Problem Set 7, Recitations 14-23, Problem Sets 8-10,
+  examples from the Lecture 20, 22, and 23 slides, and the Fall 2023 and Fall 2024 finals (the Quiz 2 and both finals are also
   timed exams). The PS8 and PS9 keys were compared with the official solutions (one PS9 key was
   fixed). The Fall 2023 and Fall 2024 final keys match the official solutions (posted Dec 11).
   The recitations whose solutions only cite the textbook had no posted answers; those answers were
@@ -86,7 +86,7 @@ A course selector in the top bar switches between 6.3700 (probability), 6.191
   letters, and matching answers (plot letters, Yes/No, "f0*f2") have their own answer boxes.
   `scripts/check-real-6300.js` recomputes each matching answer from the signals (numerical
   Fourier integrals, direct DFT sums, convolutions) and checks it against the official key. The
-  past quizzes are also timed exams. There are 31
+  past quizzes are also timed exams. There are 35
   drill types (`js/drills-6300.js`) including plot-matching drills. Eight drills are about systems:
   property tables, system types (linear, time-invariant, causal, memoryless, stable; 42 systems),
   "could it be LTI" input-output pairs, system identification, difference equations, block
@@ -95,7 +95,14 @@ A course selector in the top bar switches between 6.3700 (probability), 6.191
   (phase error, frequency error, sine carrier), frequency-division multiplexing, AM with carrier
   (envelope detection, impulse areas, power), and matching modulated spectra to plots. Seven are
   about the DFT, including DFT properties (shifts, flips, modulation, zero padding, repetition,
-  inserted zeros), windows and resolution, and the inverse DFT.
+  inserted zeros), windows and resolution, and the inverse DFT. Four more drills
+  (`js/drills-6300-ft.js`, added for the final) build intuition for transforms: 2D DFT matching
+  in the style of the review sheet ("Two-Dimensional Patterns": 32×32 dots and bars; "Squares":
+  48×48 arrays of squares, checkerboards, missing corners, blurred squares), with the images and
+  DFT magnitudes drawn as pixel images from the actual DFTs; matching CT or DT signals (impulses,
+  impulse trains, pulses, sincs, Gaussians, cosines, exponentials) to their transforms, with one
+  signal at two widths in each set; and "how does the transform change" tables (wider/narrower,
+  higher/lower). Text grid answers may list synonyms with `|`.
   `scripts/check-drills-6300.js` checks the drills by numerical integration, direct sums, DFT
   products, ODE simulation, time-domain simulation of modulators, numerical Fourier transforms,
   and numeric tests of all six properties of every system in the table. A Quiz 2 formula sheet is in `formula-sheet-6.3000.html`.

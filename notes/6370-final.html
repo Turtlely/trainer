@@ -29,9 +29,9 @@
   <a href="#bern">5. Bernoulli process (L16)</a>
   <a href="#pois">6. Poisson process (L16–L17)</a>
   <a href="#mc">7. Markov chains (L18–L20)</a>
-  <a href="#bayes">8. Bayesian inference and least squares (L21)</a>
-  <a href="#classical">9. Classical inference (L22)</a>
-  <a href="#reg">10. Linear regression (L23)</a>
+  <a href="#bayes">8. Bayesian inference, LMS, linear LMS (L21-L23)</a>
+  <a href="#classical">9. Classical inference (L23)</a>
+  <a href="#reg">10. Linear regression (not in slides)</a>
   <a href="#check">11. Exam strategy and practice map</a>
 </nav>
 
@@ -248,7 +248,7 @@ $$\pi_j=\sum_k\pi_k\,p_{kj}\ \ \text{(balance)},\qquad\sum_j\pi_j=1.$$
 <div class="box practice"><p><a href="../index.html#/problem/4141">4141 spiders and fly</a> · <a href="../index.html#/problem/4142">4142</a> · <a href="../index.html#/problem/4231">4231</a> · <a href="../index.html#/problem/4232">4232 classification</a> · <a href="../index.html#/problem/4233">4233</a> · <a href="../index.html#/problem/4234">4234 gate</a> · <a href="../index.html#/problem/4235">4235 door</a> · <a href="../index.html#/problem/4236">4236</a> · <a href="../index.html#/problem/4237">4237 ruin</a> · <a href="../index.html#/problem/4238">4238 HHT/HTT</a> · <a href="../index.html#/problem/4239">4239</a> · <a href="../index.html#/problem/4240">4240</a> · <a href="../index.html#/problem/4313">4313 (F24 P3)</a> · <a href="../index.html#/problem/4151">4151 umbrellas (rec)</a> · <a href="../index.html#/problem/4152">4152 buffer</a> · <a href="../index.html#/problem/4153">4153 robot exits</a> · <a href="../index.html#/problem/4250">4250 L20 example</a> · <a href="../index.html#/problem/246">246</a> · <a href="../index.html#/problem/249">249</a></p></div>
 
 <!-- ================================================================ 8 -->
-<h2 id="bayes"><span class="num">8</span>Bayesian inference and least squares estimation (L21)</h2>
+<h2 id="bayes"><span class="num">8</span>Bayesian inference, LMS, and linear LMS (L21-L23)</h2>
 <p>The unknown $\Theta$ is a random variable with a <b>prior</b>; the observation $X$ has a <b>likelihood</b> $p_{X\mid\Theta}$ or $f_{X\mid\Theta}$. Everything follows from the <b>posterior</b>:</p>
 $$f_{\Theta\mid X}(\theta\mid x)=\frac{f_\Theta(\theta)f_{X\mid\Theta}(x\mid\theta)}{\int f_\Theta(\theta')f_{X\mid\Theta}(x\mid\theta')\,d\theta'}\ \propto\ \text{prior}\times\text{likelihood}.$$
 <table>
@@ -261,7 +261,8 @@ $$f_{\Theta\mid X}(\theta\mid x)=\frac{f_\Theta(\theta)f_{X\mid\Theta}(x\mid\the
 <div class="box key">
 <p><b>Normal prior, normal noise</b>: $\Theta\sim N(x_0,\sigma_0^2)$, $X_i=\Theta+W_i$ with $W_i\sim N(0,\sigma_i^2)$ independent. The posterior is normal with</p>
 $$\hat\theta=\frac{\frac{x_0}{\sigma_0^2}+\sum_i\frac{x_i}{\sigma_i^2}}{\frac1{\sigma_0^2}+\sum_i\frac1{\sigma_i^2}},\qquad \frac1{\sigma_{\text{post}}^2}=\frac1{\sigma_0^2}+\sum_i\frac1{\sigma_i^2}.$$
-<p>MAP = LMS = linear LMS here (a precision-weighted average).</p>
+<p>MAP = LMS = linear LMS here (a precision-weighted average). MSE $=\big(\sum_{i=0}^n1/\sigma_i^2\big)^{-1}$, the same for every $x$; with equal variances it is $\frac{\sigma^2}{n+1}$ (L23).</p>
+<p><b>LMS vs linear LMS</b> (L22 example): $\Theta\sim U[4,10]$, $X=\Theta+U$, $U\sim U[-1,1]$: $\hat\Theta_L=7+\frac9{10}(X-7)$ with MSE $0.3$; the LMS MSE is $\frac5{18}\approx0.278$. Error properties of LMS: $E[\tilde\Theta]=0$, $\operatorname{cov}(\tilde\Theta,\hat\Theta)=0$, $\operatorname{var}(\Theta)=\operatorname{var}(\hat\Theta)+\operatorname{var}(\tilde\Theta)$. Several observations: solve $\Sigma a=c$ with $\Sigma_{ij}=\operatorname{cov}(X_i,X_j)$, $c_j=\operatorname{cov}(X_j,\Theta)$.</p>
 </div>
 <div class="box key">
 <p><b>Hypothesis testing</b> ($\Theta\in\{H_0,H_1\}$): MAP rule: choose $H_1$ if $p(H_1)f(x\mid H_1)&gt;p(H_0)f(x\mid H_0)$. This minimizes the probability of error</p>
@@ -279,10 +280,10 @@ $$P(\text{error})=\sum_iP(H_i)\,P(\text{decide other}\mid H_i).$$
 <p><b>Noise-only observation</b> (rec 23 P1): $X=\Theta+W$, $Y=W+V$, all $N(0,1)$: $\hat\Theta=\frac{2X-Y}3$, MSE $\frac13$ (vs $\frac12$ from $X$ alone). For jointly normal data, MAP = LMS = linear LMS $=\Sigma_{\Theta Z}\Sigma_{ZZ}^{-1}(Z-E[Z])+E[\Theta]$.</p>
 <p><b>Beta prior</b> for a coin bias: prior $\propto\theta^{\alpha-1}(1-\theta)^{\beta-1}$; after $k$ heads in $n$ tosses the posterior is Beta($\alpha+k,\beta+n-k$), mean $\frac{\alpha+k}{\alpha+\beta+n}$, MAP $\frac{\alpha+k-1}{\alpha+\beta+n-2}$. Uniform prior: MAP $=k/n$, LMS $=\frac{k+1}{n+2}$ (also the linear LMS, rec 22 P1). Prior $2(1-\theta)$ (PS10 P2): MAP $=\frac k{n+1}$.</p>
 </div>
-<div class="box practice"><p><a href="../index.html#/problem/4302">4302 (F23 P2)</a> · <a href="../index.html#/problem/4303">4303 (F23 P3)</a> · <a href="../index.html#/problem/4012">4012</a> · <a href="../index.html#/problem/4154">4154 common mean (rec)</a> · <a href="../index.html#/problem/4155">4155 matched filter</a> · <a href="../index.html#/problem/4156">4156 uniform LMS</a> · <a href="../index.html#/problem/4157">4157 linear LMS coin</a> · <a href="../index.html#/problem/4158">4158</a> · <a href="../index.html#/problem/4159">4159 E[Y₁|Y]</a> · <a href="../index.html#/problem/4160">4160 noise-only observation</a> · <a href="../index.html#/problem/4241">4241</a>–<a href="../index.html#/problem/4244">4244 PS10</a> · <a href="../index.html#/problem/258">258 MAP coin</a> · <a href="../index.html#/problem/261">261 posterior variance</a> · <a href="../index.html#/problem/264">264</a></p></div>
+<div class="box practice"><p><a href="../index.html#/problem/4302">4302 (F23 P2)</a> · <a href="../index.html#/problem/4303">4303 (F23 P3)</a> · <a href="../index.html#/problem/4012">4012</a> · <a href="../index.html#/problem/4154">4154 common mean (rec)</a> · <a href="../index.html#/problem/4155">4155 matched filter</a> · <a href="../index.html#/problem/4156">4156 uniform LMS</a> · <a href="../index.html#/problem/4157">4157 linear LMS coin</a> · <a href="../index.html#/problem/4251">4251 LMS vs linear LMS (L22)</a> · <a href="../index.html#/problem/4252">4252 linear normal model (L23)</a> · <a href="../index.html#/problem/4158">4158</a> · <a href="../index.html#/problem/4159">4159 E[Y₁|Y]</a> · <a href="../index.html#/problem/4160">4160 noise-only observation</a> · <a href="../index.html#/problem/4241">4241</a>–<a href="../index.html#/problem/4244">4244 PS10</a> · <a href="../index.html#/problem/258">258 MAP coin</a> · <a href="../index.html#/problem/261">261 posterior variance</a> · <a href="../index.html#/problem/264">264</a></p></div>
 
 <!-- ================================================================ 9 -->
-<h2 id="classical"><span class="num">9</span>Classical inference: sample mean, confidence intervals, maximum likelihood (L22)</h2>
+<h2 id="classical"><span class="num">9</span>Classical inference: sample mean, confidence intervals, maximum likelihood (L23)</h2>
 <p>Now $\theta$ is an <b>unknown constant</b> (no prior). An estimator $\hat\Theta_n$ is a function of the data, so it is a random variable.</p>
 <div class="grid2">
 <div class="box key">
@@ -319,7 +320,7 @@ $$M_n\pm z\,\frac{\sigma}{\sqrt n},\qquad \Phi(z)=1-\tfrac\alpha2\ \ (z=1.96\tex
 <div class="box practice"><p><a href="../index.html#/problem/4312">4312 (F24 P2)</a> · <a href="../index.html#/problem/4303">4303 (F23 P3)</a> · <a href="../index.html#/problem/4161">4161 shared offset (rec)</a> · <a href="../index.html#/problem/4162">4162 exponential MLE</a> · <a href="../index.html#/problem/4245">4245 PS10 P6</a> · <a href="../index.html#/problem/267">267 unbiased uniform</a> · <a href="../index.html#/problem/270">270 poll CI</a></p></div>
 
 <!-- ================================================================ 10 -->
-<h2 id="reg"><span class="num">10</span>Linear regression (L23)</h2>
+<h2 id="reg"><span class="num">10</span>Linear regression (not in the Fall 2026 slides)</h2>
 <p>Data pairs $(x_i,y_i)$, model $y\approx\theta_0+\theta_1x$. Least squares: minimize $\sum_i(y_i-\theta_0-\theta_1x_i)^2$. Setting both partial derivatives to 0:</p>
 $$\hat\theta_1=\frac{\sum_i(x_i-\bar x)(y_i-\bar y)}{\sum_i(x_i-\bar x)^2},\qquad \hat\theta_0=\bar y-\hat\theta_1\bar x.$$
 <ul>
@@ -329,7 +330,7 @@ $$\hat\theta_1=\frac{\sum_i(x_i-\bar x)(y_i-\bar y)}{\sum_i(x_i-\bar x)^2},\qqua
 <li>Several variables or nonlinear features ($x^2$, $\ln x$): same method with more parameters; the model must be linear in the $\theta$'s.</li>
 </ul>
 <div class="box ex"><p>Points $(0,1),(1,3),(2,4)$: $\bar x=1$, $\bar y=\frac83$. $\sum(x-\bar x)(y-\bar y)=(-1)(-\frac53)+0+(1)(\frac43)=3$; $\sum(x-\bar x)^2=2$. So $\hat\theta_1=1.5$, $\hat\theta_0=\frac83-1.5=\frac76$.</p></div>
-<p class="small">L23 is on Dec 9; check the slides for the exact notation and any extra topics (for example confidence intervals for $\theta_1$).</p>
+<p class="small">The Fall 2026 slides (posted Dec 11) do not cover regression: L22 is LMS and linear LMS, and L23 is linear normal models and classical statistics. Treat this section as low priority.</p>
 
 <!-- ================================================================ 11 -->
 <h2 id="check"><span class="num">11</span>Exam strategy and practice map</h2>

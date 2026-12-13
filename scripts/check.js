@@ -21,6 +21,7 @@ require(path.join(root, "problems-6191-real.js"));
 require(path.join(root, "problems-6191-q3.js"));
 require(path.join(root, "problems-6300.js"));
 require(path.join(root, "drills-6300.js"));
+require(path.join(root, "drills-6300-ft.js"));
 require(path.join(root, "problems-6300-real.js"));
 require(path.join(root, "figs-6300-final.js"));
 require(path.join(root, "figs-6300-review.js"));

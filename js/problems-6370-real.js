@@ -28,6 +28,8 @@
     r23: ["worksheet", "Fall 2026 Recitation 23 (P3: the posted solution points to the textbook)", "Rec 23 P"],
     ps10: ["homework", "Fall 2026 Problem Set 10 (never due)", "PS10 P"],
     l20: ["lecture", "Fall 2026 Lecture 20 example", "L20 "],
+    l22: ["lecture", "Fall 2026 Lecture 22 example", "L22 "],
+    l23: ["lecture", "Fall 2026 Lecture 23 example", "L23 "],
     f23: ["quiz", "Fall 2023 Final (practice; official solutions)", "Fall 2023 Final P"],
     f24: ["quiz", "Fall 2024 Final (practice; official solutions)", "Fall 2024 Final P"],
   };
@@ -768,6 +770,38 @@ For $b=0.1$, $d=0.2$: $\rho=\frac12$, $\pi_0=\frac{1/2}{1-1/16}=\frac8{15}$, $\p
 
 **(b)** $r_{11}(100)\,p_{12}\approx\frac27\cdot0.5=\frac17$. This is the long-run frequency of $1\to2$ transitions, $\pi_1p_{12}$.`,
     [part("(a)", "1/7", { tol: 0.001 }), part("(b)", "1/7", { tol: 0.001 })], { diff: "Easy", title: "Two-state chain: joint probabilities far in the future (L20 example)", source: "Fall 2026 Lecture 20 slides, example" });
+
+  add(4251, "l22", "", 21, "LMS versus linear LMS: uniform prior, uniform noise", ["LMS Estimation", "Linear LMS", "Bayesian Inference"],
+    t`$\Theta$ is uniform on $[4,10]$, $U$ is uniform on $[-1,1]$, independent, and $X=\Theta+U$. The LMS estimator is the midpoint of the conditional range: $\frac{X+5}2$ on $[3,5]$, $X$ on $[5,9]$, $\frac{X+9}2$ on $[9,11]$.
+
+**(a)** Find the linear LMS estimator $\hat\Theta_L=aX+b$.
+**(b)** Find its mean squared error.
+**(c)** Find the mean squared error of the LMS estimator, $E[\operatorname{var}(\Theta\mid X)]$.`,
+    t`**(a)** $E[\Theta]=E[X]=7$, $\operatorname{var}(\Theta)=\frac{6^2}{12}=3$, $\operatorname{var}(U)=\frac13$, so $\operatorname{var}(X)=\frac{10}3$ and $\operatorname{cov}(\Theta,X)=\operatorname{var}(\Theta)=3$. So $a=\frac{3}{10/3}=$ **$\frac9{10}$** and $\hat\Theta_L=7+\frac9{10}(X-7)$, so $b=\frac7{10}$.
+
+**(b)** $\rho^2=\frac{\operatorname{cov}^2}{\operatorname{var}(\Theta)\operatorname{var}(X)}=\frac{9}{10}$, so MSE $=(1-\rho^2)\operatorname{var}(\Theta)=$ **$\frac3{10}$**.
+
+**(c)** On $[5,9]$, $f_X=\frac16$ and $\Theta\mid X$ is uniform with width 2, so $\operatorname{var}=\frac13$: this part contributes $4\cdot\frac16\cdot\frac13=\frac29$. On $[3,5]$, $f_X(x)=\frac{x-3}{12}$ and the width is $x-3$: $\int_3^5\frac{(x-3)^3}{144}dx=\frac1{36}$. The edge $[9,11]$ gives the same. Total **$\frac29+\frac1{18}=\frac5{18}\approx0.278$**, a little below the linear $0.3$.`,
+    [part("(a) $a$", "9/10"), part("(a) $b$", "7/10"), part("(b) linear LMS MSE", "3/10"), part("(c) LMS MSE", "5/18")],
+    { diff: "Medium", title: "LMS versus linear LMS: uniform prior, uniform noise (L22 example)", source: "Fall 2026 Lecture 22 slides, example (part (c) worked out here; checked by simulation)" });
+
+  add(4252, "l23", "", 21, "Linear normal model: estimate and mean squared error", ["Bayesian Inference", "Normal Distribution", "LMS Estimation"],
+    t`$X_i=\Theta+W_i$ for $i=1,\dots,n$, with $\Theta\sim N(x_0,\sigma_0^2)$ and $W_i\sim N(0,\sigma_i^2)$, all independent.
+
+**(a)** $n=1$, $x_0=0$, $\sigma_0^2=\sigma_1^2=1$. Find the MAP (= LMS) estimate for $X=x$ and its conditional mean squared error.
+**(b)** All variances equal $\sigma^2$. Find the mean squared error.
+**(c)** $x_0=0$, $\sigma_0^2=4$, $n=2$, $\sigma_1^2=1$, $\sigma_2^2=4$, $x_1=2$, $x_2=6$. Find the estimate and its mean squared error.`,
+    t`The posterior is normal, so MAP = LMS = the precision-weighted average
+$$\hat\theta=\frac{\sum_{i=0}^n x_i/\sigma_i^2}{\sum_{i=0}^n1/\sigma_i^2},\qquad \text{MSE}=\Big(\sum_{i=0}^n\frac1{\sigma_i^2}\Big)^{-1}.$$
+The MSE does not depend on $x$.
+
+**(a)** $\hat\theta=\frac x2$ and MSE **$\frac12$**.
+
+**(b)** $\left(\frac{n+1}{\sigma^2}\right)^{-1}=$ **$\frac{\sigma^2}{n+1}$**.
+
+**(c)** Precisions $\frac14,1,\frac14$ sum to $\frac32$. $\hat\theta=\frac{0+2+\frac64}{3/2}=$ **$\frac73$** and MSE **$\frac23$**.`,
+    [part("(a) estimate for $x=3$", "3/2"), part("(a) MSE", "1/2"), part("(b) MSE for $\\sigma^2=6$, $n=2$", "2"), part("(c) estimate", "7/3"), part("(c) MSE", "2/3")],
+    { diff: "Easy", title: "Linear normal model: estimate and mean squared error (L23 example)", source: "Fall 2026 Lecture 23 slides (linear models), example; (c) added here" });
 
   // ---------------------------------------------------------------- Bayesian inference (L21)
   add(4154, "r21", 1, 21, "Common mean of normal observations: posterior and MAP", ["Bayesian Inference", "Normal Distribution"],

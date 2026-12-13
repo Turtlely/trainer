@@ -61,9 +61,9 @@
         { n: 18, title: "Markov Chains I (n-step transitions, classification of states)", reading: "§7.1-7.2" },
         { n: 19, title: "Markov Chains II (periodicity, steady state, balance equations)", reading: "§7.2-7.3" },
         { n: 20, title: "Markov Chains III (absorption probabilities, expected time to absorption)", reading: "§7.4" },
-        { n: 21, title: "Bayesian Inference; Least Squares Estimation", reading: "§8.1-8.3" },
-        { n: 22, title: "Classical Inference: Sample Mean, Confidence Intervals, Maximum Likelihood", reading: "§9.1" },
-        { n: 23, title: "Linear Regression", reading: "§9.2" },
+        { n: 21, title: "Bayesian Inference; MAP and LMS Estimation", reading: "§8.1-8.3" },
+        { n: 22, title: "LMS and Linear LMS Estimation; Classical Inference (sample mean, CIs, ML)", reading: "§8.3-8.4, 9.1" },
+        { n: 23, title: "Linear Normal Models; Classical Statistics (slides; practice problems are under L21-L22)", reading: "§8.3, 9.1" },
       ], exam: { id: "final", name: "Final Exam" } },
     ],
   };
