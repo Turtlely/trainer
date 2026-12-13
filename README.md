@@ -101,8 +101,9 @@ A course selector in the top bar switches between 6.3700 (probability), 6.191
   48×48 arrays of squares, checkerboards, missing corners, blurred squares), with the images and
   DFT magnitudes drawn as pixel images from the actual DFTs; matching CT or DT signals (impulses,
   impulse trains, pulses, sincs, Gaussians, cosines, exponentials) to their transforms, with one
-  signal at two widths in each set; and "how does the transform change" tables (wider/narrower,
-  higher/lower). Text grid answers may list synonyms with `|`.
+  signal at two widths in each set; and "how does the transform change": a signal and its
+  transform before one change, then a choice of 5 plots on the same scales for the new transform
+  (or, for some CT questions, the new signal). Text grid answers may list synonyms with `|`.
   `scripts/check-drills-6300.js` checks the drills by numerical integration, direct sums, DFT
   products, ODE simulation, time-domain simulation of modulators, numerical Fourier transforms,
   and numeric tests of all six properties of every system in the table. A Quiz 2 formula sheet is in `formula-sheet-6.3000.html`.

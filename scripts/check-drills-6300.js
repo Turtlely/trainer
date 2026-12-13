@@ -491,12 +491,34 @@ run("s_ftshape", 300, (p) => {
   if (/\\pi[a-zA-Z]|-1[|t]/.test(p.statement + p.solution)) return "bad TeX (\\pi glued to a letter, or a coefficient 1)";
   if (!items.some((a, i) => items.some((b, j) => i !== j && a.n === b.n && a.p !== b.p))) return "no same-family pair";
 });
+// 6c. Graphical scaling drill: each scenario's transform against a numerical Fourier integral or DTFT sum,
+//     at every before/after value, then the answer letters against the option data.
+{
+  let bad = 0;
+  for (const sc of D._ft.SCN) for (const p of new Set(sc.pairs.flat())) {
+    const s = sc.sig(p), X = sc.ft(p);
+    if (!X.line) continue;
+    if (/sinc|train/.test(sc.name)) continue; // not absolutely integrable or periodic
+    for (const w of sc.ct ? [0, 0.7, 2.1, 5.3, 9.9] : [0, 0.4, 1.1, 2.5, 3.1]) {
+      let re = 0, im = 0;
+      if (s.imp) s.imp.forEach(([t, a]) => { re += a * Math.cos(w * t); im -= a * Math.sin(w * t); });
+      else { const M = 200000, L = 30; for (let i = 0; i < M; i++) { const t = -L + ((i + 0.5) * 2 * L) / M, v = s.line(t); re += v * Math.cos(w * t); im -= v * Math.sin(w * t); } re *= (2 * L) / M; im *= (2 * L) / M; }
+      if (sc.name === "geometric") { re = 0; im = 0; for (let k = 0; k < 400; k++) { re += p ** k * Math.cos(w * k); im -= p ** k * Math.sin(w * k); } }
+      const got = sc.abs ? Math.hypot(re, im) : re, want = X.line(w);
+      if (!sc.abs && Math.abs(im) > 2e-3) { if (bad++ < 4) console.log(`FAIL ${sc.name}(${p}) not real at ${w}`); }
+      if (Math.abs(got - want) > 3e-3 * Math.max(1, Math.abs(want))) { if (bad++ < 4) console.log(`FAIL ${sc.name}(${p}) at w=${w}: ${got} vs ${want}`); }
+    }
+  }
+  report("scaling scenarios vs numerical transforms", bad);
+}
 run("s_ftscale", 300, (p) => {
   const ans = p.grids[0].answer;
   for (let i = 0; i < ans.length; i++) {
-    const { g, h } = p._.rows[i], s = ans[i][0].split("|")[0], t = ans[i][1].split("|")[0];
-    if (s !== (Math.abs(g - 1) < 1e-9 ? "same" : g > 1 ? "wider" : "narrower")) return `row ${i + 1} spread`;
-    if (t !== (Math.abs(h - 1) < 1e-9 ? "same" : h > 1 ? "higher" : "lower")) return `row ${i + 1} height`;
+    const q = p._.qs[i], o = q.options[ans[i][0].charCodeAt(0) - 65];
+    if (!o || !o.ok || o.p !== q.p1 || o.a !== 1 || o.b !== 1) return `Q${i + 1}: letter is not the new ${q.ask}`;
+    if (q.options.filter((x) => x.ok).length !== 1) return `Q${i + 1}: more than one right option`;
+    if (q.options.length < 4) return `Q${i + 1}: fewer than 4 options`;
   }
+  if (/\\pi[a-zA-Z]|\{-1[|t]/.test(p.statement + p.solution)) return "bad TeX";
 });
 process.exit(fails ? 1 : 0);

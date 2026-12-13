@@ -2,7 +2,7 @@
 //   s_2dpat   2D image -> |2D DFT| matching, 32x32 dots and bars (review sheet "Two-Dimensional Patterns")
 //   s_2dsq    2D image -> |2D DFT| matching, 48x48 arrays of squares (review sheet "Squares")
 //   s_ftshape signal -> Fourier transform shape matching, CT or DT (delta, comb, pulse, sinc, Gaussian, ...)
-//   s_ftscale how the transform changes when a width, period, frequency, or rate changes
+//   s_ftscale one parameter changes: pick the plot of the new transform (or the new signal) from 5 plots
 // Images are drawn as 8-bit grayscale BMP data URIs inside the SVG figures, from the actual DFTs.
 // Each generator also returns its data under "_" for scripts/check-drills-6300.js.
 // Load after drills-6300.js.
@@ -215,7 +215,7 @@ ${fig(imgGrid(pan, N, 4, px))}`,
       why: (d) => `$X(\\omega)=e^{-j${d}\\omega}$: a delay changes only the phase, so $|X(\\omega)|=1$, the same plot as $\\delta(t)$.` },
     const: { ps: [1], tex: () => `x(t)=1`, sig: () => ({ line: () => 1 }), ft: () => ({ imp: [[0, 2 * PI]] }),
       why: () => "A constant has only the frequency 0: $X(\\omega)=2\\pi\\delta(\\omega)$, one impulse of area $2\\pi$." },
-    comb: { ps: [0.5, 1, 2], tex: (T) => `x(t)=\\sum_n\\delta(t-${T}n)\\ \\text{(impulse train, period ${T})}`, sig: (T) => ({ imp: combAt(T, 1, -4, 4) }), ft: (T) => ({ imp: combAt((2 * PI) / T, (2 * PI) / T, -4 * PI, 4 * PI) }),
+    comb: { ps: [0.5, 1, 2], tex: (T) => `x(t)=\\sum_n\\delta(t-${T === 1 ? "" : tfmt(T)}n)\\ \\text{(impulse train, period ${T})}`, sig: (T) => ({ imp: combAt(T, 1, -4, 4) }), ft: (T) => ({ imp: combAt((2 * PI) / T, (2 * PI) / T, -4 * PI, 4 * PI) }),
       why: (T) => `An impulse train transforms to an impulse train: $X(\\omega)=\\frac{2\\pi}{${T}}\\sum_k\\delta(\\omega-k\\cdot${tfmt((2 * PI) / T)})$. Period ${T} in time gives spacing $${tfmt((2 * PI) / T)}$ and area $${tfmt((2 * PI) / T)}$ in frequency: closer impulses in time, farther apart in frequency.` },
     cos: { ps: [PI, 2 * PI, 3 * PI], tex: (w0) => `x(t)=\\cos(${tfmt(w0)}t)`, sig: (w0) => ({ line: (t) => Math.cos(w0 * t) }), ft: (w0) => ({ imp: [[-w0, PI], [w0, PI]] }),
       why: (w0) => `$X(\\omega)=\\pi\\delta(\\omega-${tfmt(w0)})+\\pi\\delta(\\omega+${tfmt(w0)})$: two impulses of area $\\pi$ at $\\pm${tfmt(w0)}$.` },
@@ -312,46 +312,160 @@ ${fig(panels(ftP, 3, 200, 92))}`,
     };
   }
 
-  // ================================================================ how the transform changes
-  const SPREAD = (g) => (Math.abs(g - 1) < 1e-9 ? "same" : g > 1 ? "wider|out|farther|spreads out|more spread" : "narrower|in|closer|less spread");
-  const HEIGHT = (h) => (Math.abs(h - 1) < 1e-9 ? "same" : h > 1 ? "higher|taller|larger|bigger|up" : "lower|shorter|smaller|down");
-  const word = (f) => (f === 2 ? "doubles" : f === 3 ? "triples" : f === 0.5 ? "is halved" : "becomes one third as large");
-  const FS = [2, 3, 0.5, 1 / 3];
-  const SC = [
-    { sig: "a pulse $x(t)=1$ for $|t|<W/2$ (width $W$)", p: "the width $W$", g: (f) => 1 / f, h: (f) => f, why: "$X(\\omega)=\\frac{2\\sin(\\omega W/2)}{\\omega}$: $X(0)=W$ (the area) and the first zeros are at $\\pm2\\pi/W$." },
-    { sig: "a Gaussian $x(t)=e^{-t^2/(2\\sigma^2)}$", p: "$\\sigma$", g: (f) => 1 / f, h: (f) => f, why: "$X(\\omega)=\\sigma\\sqrt{2\\pi}\\,e^{-\\sigma^2\\omega^2/2}$: width $1/\\sigma$, height $\\sigma\\sqrt{2\\pi}$." },
-    { sig: "a triangle $x(t)=1-|t|/a$ for $|t|<a$", p: "$a$", g: (f) => 1 / f, h: (f) => f, why: "$X(\\omega)=a\\left(\\frac{\\sin(a\\omega/2)}{a\\omega/2}\\right)^2$: $X(0)=a$ (the area) and zeros at $\\pm2\\pi/a$." },
-    { sig: "a sinc $x(t)=\\frac{\\sin(Bt)}{\\pi t}$", p: "$B$", g: (f) => f, h: () => 1, why: "$X(\\omega)=1$ for $|\\omega|<B$: the rectangle gets wider or narrower but its height stays 1. (In time, $x(0)=B/\\pi$ changes.)" },
-    { sig: "an impulse train $x(t)=\\sum_n\\delta(t-nT)$", p: "the period $T$", g: (f) => 1 / f, h: (f) => 1 / f, why: "$X(\\omega)=\\frac{2\\pi}{T}\\sum_k\\delta(\\omega-2\\pi k/T)$: impulses every $2\\pi/T$, each of area $2\\pi/T$." },
-    { sig: "$x(t)=\\cos(\\omega_0t)$", p: "$\\omega_0$", g: (f) => f, h: () => 1, why: "Two impulses of area $\\pi$ at $\\pm\\omega_0$: they move, their size does not change." },
-    { sig: "a pulse delayed by $t_0$, $x(t)=p(t-t_0)$", p: "the delay $t_0$", g: () => 1, h: () => 1, why: "A delay multiplies $X$ by $e^{-j\\omega t_0}$: only the phase changes, $|X|$ does not." },
-    { sig: "$x(t)=A\\,p(t)$ for a fixed pulse $p(t)$", p: "$A$", g: () => 1, h: (f) => f, why: "Linearity: $X(\\omega)=A\\,P(\\omega)$. The shape stays, the height scales by $A$." },
-    { sig: "$x(t)=e^{-at}u(t)$", p: "the decay rate $a$", g: (f) => f, h: (f) => 1 / f, why: "$|X(\\omega)|=1/\\sqrt{a^2+\\omega^2}$: the peak $1/a$ is at 0 and $|X|$ falls to $1/\\sqrt2$ of it at $|\\omega|=a$. Faster decay in time, wider and lower in frequency." },
-    { sig: "$y(t)=x(ct)$ for a fixed pulse $x(t)$", p: "$c$", g: (f) => f, h: (f) => 1 / f, why: "$x(ct)\\leftrightarrow\\frac1{|c|}X(\\omega/c)$: squeezing in time stretches in frequency and lowers it by the same factor." },
-    { sig: "a periodic train of pulses of fixed width, period $T$", p: "the period $T$", g: (f) => 1 / f, h: (f) => 1 / f, why: "The transform is impulses at multiples of $2\\pi/T$ with areas $2\\pi a_k$, and $a_k=\\frac1T P(k\\cdot2\\pi/T)$: a longer period packs the lines closer and makes them smaller. The sinc envelope does not change shape." },
-    { sig: "a periodic train of pulses of width $W$, fixed period", p: "the pulse width $W$", g: (f) => 1 / f, h: (f) => f, why: "The lines stay at multiples of $2\\pi/T$, but the sinc envelope (zeros at $2\\pi/W$) gets narrower or wider, and $a_0=W/T$ follows $W$." },
-    { sig: "a DT pulse $x[n]=1$ for $0\\le n<L$", p: "the length $L$", g: (f) => 1 / f, h: (f) => f, fs: [2, 0.5], why: "$|X(\\Omega)|=\\left|\\frac{\\sin(\\Omega L/2)}{\\sin(\\Omega/2)}\\right|$: height $L$ at $\\Omega=0$, zeros at multiples of $2\\pi/L$." },
-    { sig: "$x[n]=\\cos(\\Omega_0 n)$ with $\\Omega_0=\\pi/8$", p: "$\\Omega_0$", g: (f) => f, h: () => 1, why: "Impulses of area $\\pi$ at $\\pm\\Omega_0$ (here $\\Omega_0$ stays below $\\pi$, so there is no aliasing)." },
-    { sig: "a modulated signal $x(t)\\cos(\\omega_c t)$, with $x$ fixed and band-limited well below $\\omega_c$", p: "$\\omega_c$", g: (f) => f, h: () => 1, why: "Two half-height copies of $X$ sit at $\\pm\\omega_c$: they move out or in, their height stays $\\frac12$ of $X$'s." },
-    { sig: "$x[n]=a^n u[n]$ with $0<a<1$", p: "a", g: (f) => 1 / f, h: (f) => f, fs: [2, 0.5], change: (f) => (f > 1 ? "$a$ goes from 0.5 to 0.9" : "$a$ goes from 0.9 to 0.5"),
-      why: "$|X(\\Omega)|=\\frac1{|1-ae^{-j\\Omega}|}$: the peak $\\frac1{1-a}$ is at $\\Omega=0$. The closer $a$ is to 1, the slower $x$ decays and the taller and narrower the peak." },
+  // ================================================================ how the transform changes (graphical)
+  // Each scenario: sig(p) and ft(p) as { line } or { imp }, pairs [p0, p1] of before/after values,
+  // tex(p), change(p0, p1), why(p0, p1). abs: plot |X|. ct: continuous time. noInv: no "pick the new signal" form.
+  const rectAt = (W, c = 0) => (t) => +(Math.abs(t - c) < W / 2);
+  const ptrain = (T, W) => (t) => { const r = (((t + W / 2) % T) + T) % T; return +(r < W); };
+  const lineTrain = (w0, area) => { const out = []; for (let k = -Math.ceil((40 * PI) / w0); k * w0 <= 40 * PI; k++) out.push([k * w0, area(k * w0)]); return out; };
+  const SCN = [
+    { ct: 1, name: "pulse", sig: (W) => ({ line: rectAt(W) }), ft: (W) => ({ line: (w) => sincw(w, W) }), pairs: [[1, 2], [2, 1], [1, 0.5], [2, 4]],
+      tex: (W) => `x(t)=1\\text{ for }|t|<${tfmt(W / 2)}`, change: (a, b) => `the pulse width goes from ${fmt(a)} to ${fmt(b)}`,
+      why: (a, b) => `$X(\\omega)=\\frac{2\\sin(\\omega W/2)}{\\omega}$: the height $X(0)=W$ is the area of the pulse and the first zeros are at $\\pm2\\pi/W$. Width ${fmt(a)} $\\to$ ${fmt(b)} moves the zeros from $\\pm${tfmt((2 * PI) / a)}$ to $\\pm${tfmt((2 * PI) / b)}$ and the peak from ${fmt(a)} to ${fmt(b)}.` },
+    { ct: 1, name: "Gaussian", sig: (s) => ({ line: (t) => Math.exp(-(t * t) / (2 * s * s)) }), ft: (s) => ({ line: (w) => s * Math.sqrt(2 * PI) * Math.exp(-(s * s * w * w) / 2) }), pairs: [[0.5, 1], [1, 0.5], [1, 2], [2, 1]],
+      tex: (s) => `x(t)=e^{-t^2/(2\\sigma^2)},\\ \\sigma=${tfmt(s)}`, change: (a, b) => `$\\sigma$ goes from ${fmt(a)} to ${fmt(b)}`,
+      why: (a, b) => `$X(\\omega)=\\sigma\\sqrt{2\\pi}\\,e^{-\\sigma^2\\omega^2/2}$: width $1/\\sigma$ in $\\omega$, height $\\sigma\\sqrt{2\\pi}$ (the area). $\\sigma$ ${b > a ? "grows" : "shrinks"} by ${fmt(Math.max(a, b) / Math.min(a, b))}, so $X$ gets that many times ${b > a ? "narrower and taller" : "wider and lower"}.` },
+    { ct: 1, name: "triangle", sig: (a) => ({ line: (t) => Math.max(0, 1 - Math.abs(t) / a) }), ft: (a) => ({ line: (w) => (sincw(w, a) ** 2) / a }), pairs: [[1, 2], [2, 1], [0.5, 1], [1, 0.5]],
+      tex: (a) => `x(t)=1-|t|/${tfmt(a)}\\text{ for }|t|<${tfmt(a)}`, change: (a, b) => `the half-width goes from ${fmt(a)} to ${fmt(b)}`,
+      why: (a, b) => `$X(\\omega)=a\\left(\\frac{\\sin(a\\omega/2)}{a\\omega/2}\\right)^2$: $X(0)=a$ (the area) and zeros at multiples of $2\\pi/a$. $a$: ${fmt(a)} $\\to$ ${fmt(b)}, so the peak goes ${fmt(a)} $\\to$ ${fmt(b)} and the first zero $${tfmt((2 * PI) / a)}\\to${tfmt((2 * PI) / b)}$.` },
+    { ct: 1, name: "sinc", sig: (B) => ({ line: (t) => (Math.abs(t) < 1e-9 ? B / PI : Math.sin(B * t) / (PI * t)) }), ft: (B) => ({ line: (w) => +(Math.abs(w) < B) }), pairs: [[PI, 2 * PI], [2 * PI, PI], [2 * PI, 3 * PI], [3 * PI, 2 * PI]],
+      tex: (B) => `x(t)=\\frac{\\sin(${tfmt(B)}t)}{\\pi t}`, change: (a, b) => `$B$ in $\\frac{\\sin(Bt)}{\\pi t}$ goes from $${tfmt(a)}$ to $${tfmt(b)}$`,
+      why: (a, b) => `$X(\\omega)=1$ for $|\\omega|<B$: the rectangle edge moves from $${tfmt(a)}$ to $${tfmt(b)}$ but the height stays 1. In time the sinc gets ${b > a ? "taller and narrower" : "lower and wider"} ($x(0)=B/\\pi$), and the transform does the opposite in width only.` },
+    { ct: 1, name: "impulse train", sig: (T) => ({ imp: combAt(T, 1, -40, 40) }), ft: (T) => ({ imp: combAt((2 * PI) / T, (2 * PI) / T, -40 * PI, 40 * PI) }), pairs: [[1, 2], [2, 1], [1, 0.5], [0.5, 1]],
+      tex: (T) => `x(t)=\\sum_n\\delta(t-${T === 1 ? "" : tfmt(T)}n)`, change: (a, b) => `the period $T$ goes from ${fmt(a)} to ${fmt(b)}`,
+      why: (a, b) => `$X(\\omega)=\\frac{2\\pi}{T}\\sum_k\\delta(\\omega-2\\pi k/T)$: impulses every $2\\pi/T$, each of area $2\\pi/T$. $T$: ${fmt(a)} $\\to$ ${fmt(b)} changes both the spacing and the area from $${tfmt((2 * PI) / a)}$ to $${tfmt((2 * PI) / b)}$.` },
+    { ct: 1, name: "cosine", sig: (w0) => ({ line: (t) => Math.cos(w0 * t) }), ft: (w0) => ({ imp: [[-w0, PI], [w0, PI]] }), pairs: [[PI, 2 * PI], [2 * PI, PI], [PI, 3 * PI], [3 * PI, PI], [2 * PI, 3 * PI]],
+      tex: (w0) => `x(t)=\\cos(${tfmt(w0)}t)`, change: (a, b) => `the frequency goes from $${tfmt(a)}$ to $${tfmt(b)}$`,
+      why: (a, b) => `Two impulses of area $\\pi$ at $\\pm\\omega_0$. They move from $\\pm${tfmt(a)}$ to $\\pm${tfmt(b)}$; their area stays $\\pi$.` },
+    { ct: 1, name: "delayed pulse", abs: 1, noInv: 1, sig: (t0) => ({ line: rectAt(1, t0) }), ft: () => ({ line: (w) => Math.abs(sincw(w, 1)) }), pairs: [[0, 2], [1, -2], [0, -1.5], [2, 0]],
+      tex: (t0) => `x(t)=1\\text{ for }|t-${t0 < 0 ? `(${fmt(t0)})` : fmt(t0)}|<\\tfrac12`, change: (a, b) => `the pulse moves from $t=${fmt(a)}$ to $t=${fmt(b)}$`,
+      why: () => "A delay multiplies $X$ by $e^{-j\\omega t_0}$, which has magnitude 1. Only the phase changes: $|X|$ is exactly the same plot." },
+    { ct: 1, name: "scaled Gaussian", sig: (A) => ({ line: (t) => A * Math.exp(-(t * t) / (2 * 0.7 * 0.7)) }), ft: (A) => ({ line: (w) => A * 0.7 * Math.sqrt(2 * PI) * Math.exp(-(0.49 * w * w) / 2) }), pairs: [[1, 2], [2, 1], [1, 3]],
+      tex: (A) => `x(t)=${A === 1 ? "" : A}e^{-t^2/(2\\cdot0.7^2)}`, change: (a, b) => `the amplitude goes from ${a} to ${b}`,
+      why: (a, b) => `Linearity: multiplying $x$ by a number multiplies $X$ by the same number. Same width, height ${b > a ? "×" + fmt(b / a) : "÷" + fmt(a / b)}.` },
+    { ct: 1, name: "one-sided exponential", abs: 1, sig: (a) => ({ line: (t) => (t >= 0 ? Math.exp(-a * t) : 0) }), ft: (a) => ({ line: (w) => 1 / Math.hypot(a, w) }), pairs: [[1, 2], [2, 1], [1, 3], [3, 1]],
+      tex: (a) => `x(t)=e^{-${a === 1 ? "" : a}t}u(t)`, change: (a, b) => `the decay rate goes from ${a} to ${b}`,
+      why: (a, b) => `$|X(\\omega)|=1/\\sqrt{a^2+\\omega^2}$: peak $1/a$ at 0, down to $1/\\sqrt2$ of the peak at $|\\omega|=a$. ${b > a ? "Faster decay: shorter in time, so wider and lower in frequency." : "Slower decay: longer in time, so narrower and taller in frequency."}` },
+    { ct: 1, name: "two-sided exponential", sig: (a) => ({ line: (t) => Math.exp(-a * Math.abs(t)) }), ft: (a) => ({ line: (w) => (2 * a) / (a * a + w * w) }), pairs: [[1, 2], [2, 1], [1, 3]],
+      tex: (a) => `x(t)=e^{-${a === 1 ? "" : a}|t|}`, change: (a, b) => `the decay rate goes from ${a} to ${b}`,
+      why: (a, b) => `$X(\\omega)=\\frac{2a}{a^2+\\omega^2}$: height $2/a$ (the area), half height at $|\\omega|=a$. $a$: ${a} $\\to$ ${b}, so ${b > a ? "wider and lower" : "narrower and taller"} by ${fmt(Math.max(a, b) / Math.min(a, b))}.` },
+    { ct: 1, name: "pulse train (period)", sig: (T) => ({ line: ptrain(T, 0.5) }), ft: (T) => ({ imp: lineTrain((2 * PI) / T, (w) => ((2 * PI) / T) * sincw(w, 0.5)) }), pairs: [[1, 2], [2, 1]],
+      tex: (T) => `x(t)=\\text{pulses of width }\\tfrac12\\text{ repeated every }${T}`, change: (a, b) => `the period goes from ${a} to ${b}, with the pulse width fixed at 1/2`,
+      why: (a, b) => `The transform has impulses at multiples of $2\\pi/T$ with areas $\\frac{2\\pi}{T}P(\\omega)$, where $P(\\omega)=\\frac{2\\sin(\\omega/4)}{\\omega}$ is the transform of one pulse. The envelope $P$ does not change. The lines move ${b > a ? "closer together" : "farther apart"} (spacing $${tfmt((2 * PI) / a)}\\to${tfmt((2 * PI) / b)}$) and get ${b > a ? "smaller" : "bigger"} by the same factor.` },
+    { ct: 1, name: "pulse train (width)", sig: (W) => ({ line: ptrain(2, W) }), ft: (W) => ({ imp: lineTrain(PI, (w) => PI * sincw(w, W)) }), pairs: [[0.5, 1], [1, 0.5]],
+      tex: (W) => `x(t)=\\text{pulses of width }${tfmt(W)}\\text{ repeated every }2`, change: (a, b) => `the pulse width goes from ${fmt(a)} to ${fmt(b)}, with the period fixed at 2`,
+      why: (a, b) => `The lines stay at multiples of $2\\pi/T=\\pi$. Their areas follow the envelope $\\pi\\cdot\\frac{2\\sin(\\omega W/2)}{\\omega}$, which gets ${b > a ? "taller and narrower" : "lower and wider"}: first zero $${tfmt((2 * PI) / a)}\\to${tfmt((2 * PI) / b)}$, center line area $\\pi W$: $${tfmt(PI * a)}\\to${tfmt(PI * b)}$.` },
+    { ct: 1, name: "modulated pulse", sig: (wc) => ({ line: (t) => (Math.abs(t) < 1 ? Math.cos(wc * t) : 0) }), ft: (wc) => ({ line: (w) => (sincw(w - wc, 2) + sincw(w + wc, 2)) / 2 }), pairs: [[2 * PI, 3 * PI], [3 * PI, 2 * PI], [PI, 2 * PI]],
+      tex: (wc) => `x(t)=\\cos(${tfmt(wc)}t)\\text{ for }|t|<1`, change: (a, b) => `the carrier frequency goes from $${tfmt(a)}$ to $${tfmt(b)}$`,
+      why: (a, b) => `Multiplying by $\\cos(\\omega_c t)$ puts a half-height copy of the pulse transform at each of $\\pm\\omega_c$. The copies move from $\\pm${tfmt(a)}$ to $\\pm${tfmt(b)}$; their shape and height do not change.` },
+    // ---------------- DT
+    { ct: 0, name: "DT pulse", sig: (M) => ({ imp: NS.filter((n) => Math.abs(n) <= M).map((n) => [n, 1]) }), ft: (M) => ({ line: dirich(2 * M + 1) }), pairs: [[1, 3], [3, 1], [2, 4], [4, 2]],
+      tex: (M) => `x[n]=1\\text{ for }|n|\\le${M}`, change: (a, b) => `the pulse goes from ${2 * a + 1} to ${2 * b + 1} samples`,
+      why: (a, b) => `$X(\\Omega)=\\frac{\\sin(L\\Omega/2)}{\\sin(\\Omega/2)}$ with $L$ samples: height $L$ at 0, zeros at multiples of $2\\pi/L$. $L$: ${2 * a + 1} $\\to$ ${2 * b + 1}, so ${b > a ? "taller and narrower" : "lower and wider"}. It is not an exact stretch, because it must repeat every $2\\pi$.` },
+    { ct: 0, name: "DT cosine", sig: (w0) => ({ imp: NS.map((n) => [n, Math.cos(w0 * n)]) }), ft: (w0) => ({ imp: [[-w0, PI], [w0, PI]] }), pairs: [[PI / 4, PI / 2], [PI / 2, PI / 4], [PI / 4, (3 * PI) / 4], [(3 * PI) / 4, PI / 4]],
+      tex: (w0) => `x[n]=\\cos(${tfmt(w0)}n)`, change: (a, b) => `$\\Omega_0$ goes from $${tfmt(a)}$ to $${tfmt(b)}$`,
+      why: (a, b) => `Impulses of area $\\pi$ at $\\pm\\Omega_0$: they move from $\\pm${tfmt(a)}$ to $\\pm${tfmt(b)}$, same area.` },
+    { ct: 0, name: "geometric", abs: 1, sig: (a) => ({ imp: NS.filter((n) => n >= 0).map((n) => [n, a ** n]) }), ft: (a) => ({ line: geoMag(a) }), pairs: [[0.5, 0.8], [0.8, 0.5]],
+      tex: (a) => `x[n]=(${a})^n u[n]`, change: (a, b) => `$a$ goes from ${a} to ${b}`,
+      why: (a, b) => `$|X(\\Omega)|=\\frac1{|1-ae^{-j\\Omega}|}$: peak $\\frac1{1-a}$ at 0 (${fmt(1 / (1 - a))} $\\to$ ${fmt(1 / (1 - b))}). ${b > a ? "$a$ closer to 1 decays more slowly, so the peak is taller and narrower." : "Smaller $a$ decays faster, so the peak is lower and wider."} The value at $\\Omega=\\pi$ is $\\frac1{1+a}$, so it moves only a little.` },
+    { ct: 0, name: "DT impulse train", sig: (P) => ({ imp: NS.filter((n) => n % P === 0).map((n) => [n, 1]) }), ft: (P) => ({ imp: combAt((2 * PI) / P, (2 * PI) / P, -8 * PI, 8 * PI) }), pairs: [[2, 4], [4, 2]],
+      tex: (P) => `x[n]=\\sum_k\\delta[n-${P}k]`, change: (a, b) => `the period goes from ${a} to ${b} samples`,
+      why: (a, b) => `Impulses of area $2\\pi/P$ every $2\\pi/P$: $P$: ${a} $\\to$ ${b} changes spacing and area from $${tfmt((2 * PI) / a)}$ to $${tfmt((2 * PI) / b)}$.` },
+    { ct: 0, name: "delayed DT pulse", abs: 1, sig: (n0) => ({ imp: NS.filter((n) => Math.abs(n - n0) <= 1).map((n) => [n, 1]) }), ft: () => ({ line: (w) => Math.abs(dirich(3)(w)) }), pairs: [[0, 3], [2, -2], [0, -4]],
+      tex: (n0) => `x[n]=1\\text{ for }|n-${n0 < 0 ? `(${n0})` : n0}|\\le1`, change: (a, b) => `the pulse moves from $n=${a}$ to $n=${b}$`,
+      why: () => "A delay multiplies $X$ by $e^{-j\\Omega n_0}$, of magnitude 1: $|X|$ does not change at all." },
+    { ct: 0, name: "DT sinc", sig: (wc) => ({ imp: NS.map((n) => [n, n ? Math.sin(wc * n) / (PI * n) : wc / PI]) }), ft: (wc) => ({ line: (w) => +(Math.abs(w) < wc) }), pairs: [[PI / 4, PI / 2], [PI / 2, PI / 4], [PI / 4, (3 * PI) / 4]],
+      tex: (wc) => `x[n]=\\frac{\\sin(${tfmt(wc)}n)}{\\pi n}`, change: (a, b) => `the cutoff goes from $${tfmt(a)}$ to $${tfmt(b)}$`,
+      why: (a, b) => `An ideal low-pass filter: $X(\\Omega)=1$ for $|\\Omega|<\\Omega_c$. The edge moves from $${tfmt(a)}$ to $${tfmt(b)}$; the height stays 1.` },
   ];
 
-  function ftScale(R) {
-    const rows = R.shuffle(SC).slice(0, 6).map((s) => { const f = R.pick(s.fs || FS); return { s, f, change: s.change ? s.change(f) : `${s.p} ${word(f)}` }; });
-    const first = (a) => a.split("|")[0];
-    return {
-      title: "How does the transform change?",
-      statement: `**How does the transform change?** In each row one parameter of a signal changes. Say what happens to the magnitude of its Fourier transform:
-- **spread**: \`wider\` (the transform reaches farther out: wider lobes, lines farther apart, or peaks at higher frequency), \`narrower\`, or \`same\`;
-- **height**: \`higher\`, \`lower\`, or \`same\` (the peak of $|X|$, or the area of the largest impulse).
+  const scaleDesc = (d, a, b) => (d.imp ? { imp: d.imp.map(([x, v]) => [x * a, v * b]) } : { line: (x) => b * d.line(x / a) });
+  // Samples on a grid: lines as values, impulses binned to the nearest grid point.
+  function vec(d, grid, lo, hi) {
+    if (d.line) return { kind: "line", v: grid.map(d.line) };
+    const v = grid.map(() => 0), step = (hi - lo) / (grid.length - 1);
+    for (const [x, a] of d.imp) if (x >= lo - 1e-9 && x <= hi + 1e-9) v[Math.round((x - lo) / step)] += a;
+    return { kind: "imp", v };
+  }
+  const vdist = (p, q) => (p.kind !== q.kind ? Infinity : Math.max(...p.v.map((x, i) => Math.abs(x - q.v[i]))));
+  const sideAxes = (ct, side) => (side === "ft" ? (ct ? [-4 * PI, 4 * PI, WS, wticks, "ω"] : [-PI, PI, OS, oticks, "Ω"]) : ct ? [-4, 4, TS, tticks, "t"] : [-10, 10, NS, nticks, "n"]);
+  const clip = (d, lo, hi) => (d.imp ? { imp: d.imp.filter(([x]) => x >= lo - 1e-9 && x <= hi + 1e-9) } : d);
+  function shared(descs, grid, lo, hi, labels, ticks, xlab, refTop) {
+    const all = descs.map((d) => (d.imp ? clip(d, lo, hi).imp.map((p) => p[1]) : grid.map(d.line)));
+    const mx = Math.max(...all.flat()), mn = Math.min(0, ...all.flat()), span = Math.max(mx, -mn);
+    return descs.map((d, i) => {
+      const c = clip(d, lo, hi), stem = !!c.imp;
+      const xs = stem ? c.imp.map((p) => p[0]) : grid, ys = stem ? c.imp.map((p) => p[1]) : all[i];
+      const edge = stem && xs.some((x) => x > hi - 0.03 * (hi - lo));
+      return { label: labels[i], kind: stem ? "stem" : "line", xs, ys, xrange: [lo - 0.04 * (hi - lo), hi + 0.04 * (hi - lo)], yrange: [mn < -1e-9 ? mn - 0.12 * span : -0.05 * span, mx + 0.12 * span], yticks: [[refTop, fmt(refTop)]], xticks: ticks, xlab: edge ? "" : xlab };
+    });
+  }
+  const topOf = (d, grid, lo, hi) => Math.max(...(d.imp ? clip(d, lo, hi).imp.map((p) => p[1]) : grid.map(d.line)));
+  const times = (k) => (isInt(k) ? String(Math.round(k)) : fmt(k));
+  function describe(a, b) {
+    if (a === 1 && b === 1) return "the old plot unchanged";
+    const s = a === 1 ? "at the same width" : a > 1 ? `${times(a)} times wider` : `${times(1 / a)} times narrower`;
+    const h = b === 1 ? "at the same height" : b > 1 ? `${times(b)} times taller` : `${times(1 / b)} times lower`;
+    return `the old plot ${s} and ${h}`;
+  }
 
-${rows.map((r, i) => `${i + 1}. For ${r.s.sig}: ${r.change}.`).join("\n")}`,
-      grids: [{ id: "s", caption: "wider / narrower / same, and higher / lower / same", rowLabels: rows.map((_, i) => `Row ${i + 1}`), colLabels: ["spread", "height"], answer: rows.map((r) => [SPREAD(r.s.g(r.f)), HEIGHT(r.s.h(r.f))]), kind: "text" }],
+  // One question: the old signal and transform, a change, and 5 candidate plots of the new one.
+  function scaleQuestion(R, sc, qi) {
+    const [p0, p1] = R.pick(sc.pairs);
+    const inv = sc.ct && !sc.noInv && R.chance(0.3); // pick the new signal from the transform change
+    const ask = inv ? "sig" : "ft", show = inv ? "ft" : "sig";
+    const get = (side) => (side === "ft" ? sc.ft : sc.sig);
+    const [lo, hi, grid, ticks, xlab] = sideAxes(sc.ct, ask);
+    const r = Math.abs(p1 / p0), k = isFinite(r) && r > 0 && Math.abs(Math.log(r)) > 0.1 ? Math.min(3, Math.max(r, 1 / r)) : 2;
+    const pool = [{ p: p1, a: 1, b: 1, ok: true }, { p: p0, a: 1, b: 1 }];
+    for (const [a, b] of R.shuffle([[k, 1], [1 / k, 1], [1, k], [1, 1 / k], [k, k], [1 / k, 1 / k], [k, 1 / k], [1 / k, k]])) pool.push({ p: p0, a, b });
+    const base = get(ask)(p0), ref = Math.max(...vec(base, grid, lo, hi).v.map(Math.abs), ...vec(get(ask)(p1), grid, lo, hi).v.map(Math.abs));
+    const kept = [];
+    for (const c of pool) {
+      c.d = scaleDesc(get(ask)(c.p), c.a, c.b); c.vec = vec(c.d, grid, lo, hi);
+      if (Math.max(...c.vec.v.map(Math.abs)) < 0.05 * ref) continue; // nothing visible in range
+      if (c.d.imp && clip(c.d, lo, hi).imp.length === 0) continue;
+      if (kept.some((o) => vdist(o.vec, c.vec) < 0.12 * ref)) continue;
+      kept.push(c);
+      if (kept.length === 5) break;
+    }
+    // What the right answer is, in stretch terms, when it is one.
+    const asStretch = pool.slice(1).find((c) => vdist(c.vec || vec(scaleDesc(get(ask)(c.p), c.a, c.b), grid, lo, hi), kept[0].vec) < 0.01 * ref);
+    const order = R.shuffle(kept.map((_, i) => i)), ans = LET(order.indexOf(0));
+    const X = sc.ct ? "X(\\omega)" : "X(\\Omega)", Xp = sc.abs ? `|${X}|` : X;
+    const xl = sc.ct ? "x(t)" : "x[n]", Xl = sc.ct ? (sc.abs ? "|X(ω)|" : "X(ω)") : sc.abs ? "|X(Ω)|" : "X(Ω)";
+    const refTop = topOf(base, grid, lo, hi);
+    const cand = shared(order.map((i) => kept[i].d), grid, lo, hi, order.map((_, i) => LET(i)), ticks, xlab, refTop);
+    const [slo, shi, sgrid, sticks, sxlab] = sideAxes(sc.ct, show);
+    const oldAsk = shared([base], grid, lo, hi, [`${inv ? xl : Xl} before`], ticks, xlab, refTop)[0];
+    oldAsk.yrange = cand[0].yrange;
+    const sTop = topOf(get(show)(p0), sgrid, slo, shi);
+    const shownPair = shared([get(show)(p0), get(show)(p1)], sgrid, slo, shi, [`${inv ? Xl : xl} before`, `${inv ? Xl : xl} after`], sticks, sxlab, sTop);
+    const top = [shownPair[0], shownPair[1], oldAsk];
+    const lead = inv
+      ? `**Q${qi}.** The ${sc.name}: before, $${sc.tex(p0)}$. The transform changes as shown (${sc.abs ? "magnitudes; " : ""}same scales before and after). Which plot is the new signal ${xl}?`
+      : `**Q${qi}.** The ${sc.name}: $${sc.tex(p0)}$. Change: ${sc.change(p0, p1)}, so now $${sc.tex(p1)}$. Which plot is the new ${sc.abs ? "magnitude " : ""}$${Xp}$?`;
+    const others = order.map((idx, i) => (idx === 0 ? null : `${LET(i)} is ${describe(kept[idx].a, kept[idx].b)}`)).filter(Boolean);
+    return {
+      text: `${lead}\n\n${fig(panels(top, 3, 200, 92))}\n\n${fig(panels(cand, 3, 200, 92))}`,
+      answer: ans,
+      solution: `**Q${qi}: ${ans}**${asStretch ? ` (${describe(asStretch.a, asStretch.b)})` : ""}. ${inv ? `The new signal is $${sc.tex(p1)}$: ${sc.change(p0, p1)}. ` : ""}${sc.why(p0, p1)} Wrong choices: ${others.join("; ")}.`,
+      data: { name: sc.name, ct: !!sc.ct, inv, ask, p0, p1, answer: ans, options: order.map((i) => ({ p: kept[i].p, a: kept[i].a, b: kept[i].b, ok: !!kept[i].ok })) },
+    };
+  }
+
+  function ftScale(R) {
+    const ct = R.shuffle(SCN.filter((s) => s.ct)), dt = R.shuffle(SCN.filter((s) => !s.ct));
+    const picks = R.shuffle([ct[0], ct[1], R.chance(0.5) ? ct[2] : dt[0]]);
+    const qs = picks.map((sc, i) => scaleQuestion(R, sc, i + 1));
+    return {
+      title: "How does the transform change? (graphical)",
+      statement: `**How does the transform change?** Each question shows a signal before and after one change, and the old transform. Pick the plot (A–E) that shows the new transform. Some questions go the other way: the transform changes and you pick the new signal. All plots in one row group share the same scales, and the tick on the vertical axis marks the old peak, so you can compare heights directly. Stems on transform plots are impulses (height = area); stems on $x[n]$ plots are samples.\n\n${qs.map((q) => q.text).join("\n\n")}`,
+      grids: [{ id: "m", caption: "Plot letter for each question", rowLabels: qs.map((_, i) => `Q${i + 1}`), colLabels: ["plot"], answer: qs.map((q) => [q.answer]), kind: "text" }],
       parts: [],
-      solution: rows.map((r, i) => `${i + 1}. **${first(SPREAD(r.s.g(r.f)))}, ${first(HEIGHT(r.s.h(r.f)))}.** ${r.s.why}`).join("\n")
-        + "\n\n**The one rule behind most rows:** $x(ct)\\leftrightarrow\\frac1{|c|}X(\\omega/c)$. Narrow in time is wide in frequency. The height at $\\omega=0$ is the area of the signal, so a wider pulse of the same height has a taller transform. A delay changes only the phase. Period $T$ in time means lines every $2\\pi/T$ in frequency.",
-      _: { rows: rows.map((r) => ({ g: r.s.g(r.f), h: r.s.h(r.f) })) },
+      solution: qs.map((q) => q.solution).join("\n\n")
+        + "\n\n**The one rule behind most questions:** $x(ct)\\leftrightarrow\\frac1{|c|}X(\\omega/c)$. Narrow in time is wide in frequency. The height at $\\omega=0$ is the area of the signal, so a wider pulse of the same height has a taller transform. A delay changes only the phase. Period $T$ in time means lines every $2\\pi/T$ in frequency. Multiplying by $\\cos(\\omega_c t)$ moves half-height copies to $\\pm\\omega_c$.",
+      _: { qs: qs.map((q) => q.data) },
     };
   }
 
@@ -359,9 +473,9 @@ ${rows.map((r, i) => `${i + 1}. For ${r.s.sig}: ${r.change}.`).join("\n")}`,
     s_2dpat: { name: "2D DFT matching: patterns", blurb: "Match 32×32 images of dots and bars in grids to their 2D DFT magnitudes, with 2 extra panels (review sheet \"Two-Dimensional Patterns\" style).", gen: pat2d },
     s_2dsq: { name: "2D DFT matching: squares", blurb: "Match 48×48 arrays of squares (grids, checkerboards, missing corners, blurred) to their 2D DFT magnitudes (review sheet \"Squares\" style).", gen: sq2d },
     s_ftshape: { name: "Transform shapes", blurb: "Match CT or DT signals (impulses, impulse trains, pulses, sincs, Gaussians, cosines, exponentials) to plots of their transforms. Each set has the same signal at two widths.", gen: ftShape },
-    s_ftscale: { name: "How does the transform change?", blurb: "Width, period, frequency, delay, or decay rate changes: does the transform get wider or narrower, higher or lower?", gen: ftScale },
+    s_ftscale: { name: "How does the transform change?", blurb: "See a signal and its transform, change a width, period, frequency, delay, or decay rate, and pick the new transform from 5 plots on the same scales.", gen: ftScale },
   });
   const gen0 = D.generate;
   D.generate = (type, seed) => { figSeq = 0; return gen0(type, seed); };
-  D._ft = { CT, DT, dft2mag, bmp };
+  D._ft = { CT, DT, SCN, dft2mag, bmp };
 })(typeof window !== "undefined" ? window : globalThis);
